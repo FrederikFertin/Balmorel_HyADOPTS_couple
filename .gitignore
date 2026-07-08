@@ -223,6 +223,6 @@ __marimo__/
 *.xlsx
 *.xlsm
 *.pdf
-*.csv
+#*.csv
 vensim_models/__pycache__/*
 results/*
