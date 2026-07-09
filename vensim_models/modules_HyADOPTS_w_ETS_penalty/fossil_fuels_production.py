@@ -11,8 +11,8 @@ Translated using PySD version 3.14.3
     depends_on={
         "blue_ng_cost_wo_co2": 1,
         "cc_capture_rate": 1,
-        "gas_emission_factor": 1,
         "carbon_tax": 1,
+        "gas_emission_factor": 1,
     },
 )
 def blue_ng_cost():
@@ -133,8 +133,8 @@ def gas_emission_factor():
     comp_subtype="Normal",
     depends_on={
         "high_temperature_excess_activity": 1,
-        "carbon_tax_w_penalty": 1,
         "gas_emission_factor": 2,
+        "carbon_tax_w_penalty": 1,
         "carbon_tax": 1,
         "gas_price": 1,
     },

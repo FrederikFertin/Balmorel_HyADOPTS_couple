@@ -19,7 +19,7 @@ def alternative_hd_cost():
     units="tCO2",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"initial_hd_emissions": 1, "emissions_cap_lookup": 1, "time": 1},
+    depends_on={"initial_hd_emissions": 1, "time": 1, "emissions_cap_lookup": 1},
 )
 def hd_allocated_emissions():
     return initial_hd_emissions() * emissions_cap_lookup(time())
@@ -35,10 +35,10 @@ def hd_allocated_emissions():
         "hd_be_lco": 1,
         "hd_fc_lco": 1,
         "hd_fcev_sector_share": 1,
-        "hd_fossil_sector_share": 1,
         "hd_ice_lco": 1,
-        "diesel_lhv": 1,
+        "hd_fossil_sector_share": 1,
         "hd_ice_energy_usage": 1,
+        "diesel_lhv": 1,
     },
 )
 def hd_average_cost():
@@ -173,8 +173,8 @@ def hd_bev_decommissioning():
     depends_on={
         "hd_bev": 1,
         "hd_ice_efficiency": 1,
-        "charging_efficiency": 1,
         "hd_ev_efficiency": 1,
+        "charging_efficiency": 1,
         "electricity_emission_factor": 1,
     },
 )
@@ -277,8 +277,8 @@ def hd_bev_sector_share():
     depends_on={
         "hd_forecast_demand": 1,
         "sum_hd_decommissioning": 1,
-        "truck_procurement_time": 1,
         "hd_backlog": 1,
+        "truck_procurement_time": 1,
         "sum_hd_activity": 1,
         "innovators": 1,
     },
@@ -350,9 +350,9 @@ _hardcodedlookup_hd_emissions_cap_lookup = HardcodedLookups(
     comp_subtype="Normal",
     depends_on={
         "hd_fcev_h2_subsidy": 1,
+        "hd_fcev_bid_share": 1,
         "hd_fossil_level": 2,
         "hd_bev_level": 2,
-        "hd_fcev_bid_share": 1,
         "hd_fcev_level": 1,
     },
 )
@@ -673,8 +673,8 @@ def hd_fcev_sector_share():
             "step": {
                 "hd_fcev_commissioning_subsidy_level": 1,
                 "subsidized_hd_fcev_commissioning": 1,
-                "hd_fcev_decommissioning_subsidy_level": 1,
                 "subsidized_hd_fcev_decommissioning": 1,
+                "hd_fcev_decommissioning_subsidy_level": 1,
             },
         }
     },
@@ -893,10 +893,10 @@ def hd_fossil_early_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "hd_fossil_cost_difference": 2,
-        "hd_fossil": 1,
-        "truck_lifetime": 1,
         "slope_decom": 1,
+        "truck_lifetime": 1,
         "intersec_decom": 1,
+        "hd_fossil": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -993,9 +993,9 @@ def hd_fossil_investment_share():
     comp_subtype="Normal",
     depends_on={
         "hard_regulation": 1,
-        "hd_fossil_competitiveness": 2,
         "slope": 2,
         "hd_fossil_sector_share": 2,
+        "hd_fossil_competitiveness": 2,
         "hd_emissions_cap_lookup": 2,
         "time": 2,
         "hd_zero_emission_level": 1,
@@ -1320,8 +1320,8 @@ def sum_hd_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "subsidized_hd_fcev_investment": 1,
-        "hd_fcev_h2_subsidy": 1,
         "green_h2_subsidy": 1,
+        "hd_fcev_h2_subsidy": 1,
     },
 )
 def support_hd_fcev():

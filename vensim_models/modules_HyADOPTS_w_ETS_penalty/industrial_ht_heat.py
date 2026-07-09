@@ -8,7 +8,7 @@ Translated using PySD version 3.14.3
     units="€/GJ",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"biogas_cost": 1, "blue_ng_cost": 1, "nm_h2_gj_cost": 1},
+    depends_on={"biogas_cost": 1, "nm_h2_gj_cost": 1, "blue_ng_cost": 1},
 )
 def alternative_ht_cost():
     return float(
@@ -653,10 +653,10 @@ _delayfixed_grey_ng_nm_delayed = DelayFixed(
     comp_subtype="Normal",
     depends_on={
         "grey_ng_nm_cost_difference": 2,
-        "gas_lockin_period": 1,
-        "grey_ng_nm": 1,
         "slope_decom": 1,
+        "grey_ng_nm": 1,
         "intersec_decom": 1,
+        "gas_lockin_period": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -958,14 +958,14 @@ _delayfixed_h2_nm_decommissioning_subsidy_level = DelayFixed(
             "initial": {
                 "h2_nm_level": 2,
                 "biogas_nm_level": 1,
-                "grey_ng_nm_level": 1,
                 "blue_ng_nm_level": 1,
+                "grey_ng_nm_level": 1,
             },
             "step": {
                 "h2_nm_level": 2,
                 "biogas_nm_level": 1,
-                "grey_ng_nm_level": 1,
                 "blue_ng_nm_level": 1,
+                "grey_ng_nm_level": 1,
                 "hba_stabilizer": 1,
             },
         }
@@ -1132,8 +1132,8 @@ _integ_h2_nm_subsidy_cost = Integ(
     comp_subtype="Normal",
     depends_on={
         "initial_high_temperature_emissions": 1,
-        "emissions_cap_lookup": 1,
         "time": 1,
+        "emissions_cap_lookup": 1,
     },
 )
 def high_temperature_allocated_emissions():
@@ -1148,8 +1148,8 @@ def high_temperature_allocated_emissions():
     depends_on={
         "biogas_cost": 1,
         "biogas_nm_sector_share": 1,
-        "blue_ng_cost": 1,
         "blue_nm_sector_share": 1,
+        "blue_ng_cost": 1,
         "grey_nm_sector_share": 1,
         "grey_ng_cost": 1,
         "nm_h2_gj_cost": 1,
@@ -1491,10 +1491,10 @@ _initial_initial_high_temperature_emissions = Initial(
     comp_subtype="Normal",
     depends_on={
         "nm_h2_subsidy": 1,
+        "biogas_nm_level": 2,
+        "blue_ng_nm_level": 2,
         "h2_nm_bid_share": 1,
         "grey_ng_nm_level": 2,
-        "blue_ng_nm_level": 2,
-        "biogas_nm_level": 2,
         "h2_nm_level": 1,
     },
 )

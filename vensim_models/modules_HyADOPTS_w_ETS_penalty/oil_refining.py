@@ -593,8 +593,8 @@ def green_refinery_sector_share():
             "step": {
                 "green_refinery_commissioning_subsidy_level": 1,
                 "subsidized_green_refinery_commissioning": 1,
-                "green_refinery_decommissioning_subsidy_level": 1,
                 "subsidized_green_refinery_decommissioning": 1,
+                "green_refinery_decommissioning_subsidy_level": 1,
             },
         }
     },
@@ -943,7 +943,7 @@ _initial_initial_refinery_emissions = Initial(
     units="tCO2",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"initial_refinery_emissions": 1, "emissions_cap_lookup": 1, "time": 1},
+    depends_on={"initial_refinery_emissions": 1, "time": 1, "emissions_cap_lookup": 1},
 )
 def refinery_allocated_emissions():
     return initial_refinery_emissions() * emissions_cap_lookup(time())
@@ -957,8 +957,8 @@ def refinery_allocated_emissions():
     depends_on={
         "blue_refinery_sector_share": 1,
         "blue_h2_cost": 1,
-        "green_refinery_sector_share": 1,
         "refinery_h2_cost": 1,
+        "green_refinery_sector_share": 1,
         "grey_refinery_sector_share": 1,
         "grey_h2_cost": 1,
     },
@@ -1090,8 +1090,8 @@ def refinery_emissions():
     comp_subtype="Normal",
     depends_on={
         "refinery_h2_subsidy": 1,
-        "blue_refinery_level": 2,
         "green_refinery_bid_share": 1,
+        "blue_refinery_level": 2,
         "grey_refinery_level": 2,
         "green_refinery_level": 1,
     },

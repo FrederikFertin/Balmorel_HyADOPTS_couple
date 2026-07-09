@@ -61,7 +61,7 @@ def plot_figure_1(model_results_dictionary = dict) -> None:
     # df_plotting.sort_index(level='Scenario', ascending=True, inplace=True)
     # df_plotting.sort_index(level='Time', ascending=True, inplace=True)
     df_plotting.plot(kind='bar', stacked=True, color=colors, width=0.8, ax=ax2, legend=True,zorder=10)
-    print(df_plotting.iloc[8,:])
+    # print(df_plotting.iloc[8,:])
     ax2.set_title("b) Sectoral hydrogen demand", fontsize=10, loc='left')
     ax2.set_xlabel("")
     ax2.set_ylabel("")

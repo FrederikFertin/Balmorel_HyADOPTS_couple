@@ -198,12 +198,12 @@ def ds_effective_cost():
     comp_subtype="Normal",
     depends_on={
         "meoh_ds_h2_subsidy": 1,
+        "electric_ds_level": 4,
+        "h2fc_ds_h2_subsidy": 2,
+        "h2fc_ds_level": 2,
         "hfo_ds_level": 4,
         "h2fc_ds_bid_share": 2,
         "meoh_ds_bid_share": 2,
-        "h2fc_ds_level": 2,
-        "electric_ds_level": 4,
-        "h2fc_ds_h2_subsidy": 2,
         "meoh_ds_level": 2,
     },
 )
@@ -782,8 +782,8 @@ _delayfixed_h2fc_ds_commissioning_subsidy_level = DelayFixed(
     depends_on={
         "meoh_ship_cost": 1,
         "fc_ship_cost": 3,
-        "be_ship_cost": 1,
         "hfo_ship_cost": 1,
+        "be_ship_cost": 1,
     },
 )
 def h2fc_ds_competitiveness():
@@ -873,14 +873,14 @@ _delayfixed_h2fc_ds_decommissioning_subsidy_level = DelayFixed(
         "_smooth_h2fc_ds_desired_investment": {
             "initial": {
                 "h2fc_ds_level": 2,
-                "hfo_ds_level": 1,
                 "meoh_ds_level": 1,
+                "hfo_ds_level": 1,
                 "electric_ds_level": 1,
             },
             "step": {
                 "h2fc_ds_level": 2,
-                "hfo_ds_level": 1,
                 "meoh_ds_level": 1,
+                "hfo_ds_level": 1,
                 "electric_ds_level": 1,
             },
         }
@@ -979,8 +979,8 @@ def h2fc_ds_investment():
     depends_on={
         "h2fc_ds_h2_subsidy": 1,
         "h2fc_ds_bid_share": 1,
-        "ds_equalizer": 1,
         "h2fc_ds_level": 1,
+        "ds_equalizer": 1,
     },
 )
 def h2fc_ds_investment_share():
@@ -1219,10 +1219,10 @@ _delayfixed_hfo_ds_delayed = DelayFixed(
     comp_subtype="Normal",
     depends_on={
         "hfo_ds_cost_difference": 2,
-        "intersec_decom": 1,
-        "ship_lifetime": 1,
         "slope_decom": 1,
         "hfo_ds": 1,
+        "ship_lifetime": 1,
+        "intersec_decom": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -1432,8 +1432,8 @@ _delayfixed_meoh_ds_commissioning_subsidy_level = DelayFixed(
     depends_on={
         "fc_ship_cost": 1,
         "meoh_ship_cost": 3,
-        "be_ship_cost": 1,
         "hfo_ship_cost": 1,
+        "be_ship_cost": 1,
     },
 )
 def meoh_ds_competitiveness():
@@ -1524,14 +1524,14 @@ _delayfixed_meoh_ds_decommissioning_subsidy_level = DelayFixed(
         "_smooth_meoh_ds_desired_investment": {
             "initial": {
                 "meoh_ds_level": 2,
-                "hfo_ds_level": 1,
                 "h2fc_ds_level": 1,
+                "hfo_ds_level": 1,
                 "electric_ds_level": 1,
             },
             "step": {
                 "meoh_ds_level": 2,
-                "hfo_ds_level": 1,
                 "h2fc_ds_level": 1,
+                "hfo_ds_level": 1,
                 "electric_ds_level": 1,
             },
         }
@@ -1628,8 +1628,8 @@ def meoh_ds_investment():
     depends_on={
         "meoh_ds_h2_subsidy": 1,
         "meoh_ds_bid_share": 1,
-        "ds_equalizer": 1,
         "meoh_ds_level": 1,
+        "ds_equalizer": 1,
     },
 )
 def meoh_ds_investment_share():
@@ -1956,8 +1956,8 @@ def sum_ds_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "subsidized_h2fc_ds_investment": 1,
-        "green_h2_subsidy": 1,
         "h2fc_ds_h2_subsidy": 1,
+        "green_h2_subsidy": 1,
     },
 )
 def support_h2fc_ds():
@@ -1975,8 +1975,8 @@ def support_h2fc_ds():
     comp_subtype="Normal",
     depends_on={
         "subsidized_meoh_ds_investment": 1,
-        "meoh_ds_h2_subsidy": 1,
         "green_h2_subsidy": 1,
+        "meoh_ds_h2_subsidy": 1,
     },
 )
 def support_meoh_ds():

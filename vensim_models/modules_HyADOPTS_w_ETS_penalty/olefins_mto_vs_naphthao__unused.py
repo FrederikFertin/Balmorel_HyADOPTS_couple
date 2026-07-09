@@ -234,8 +234,8 @@ def demand_change_olefin():
     depends_on={
         "e_cracking_cost": 3,
         "fossil_cracking_cost": 1,
-        "mto_cost": 1,
         "bf_cracking_cost": 1,
+        "mto_cost": 1,
     },
 )
 def e_cracking_competitiveness():
@@ -542,8 +542,8 @@ _integ_mto = Integ(lambda: mto_investment() - mto_decay(), lambda: 0, "_integ_mt
     depends_on={
         "mto_cost": 3,
         "fossil_cracking_cost": 1,
-        "e_cracking_cost": 1,
         "bf_cracking_cost": 1,
+        "e_cracking_cost": 1,
     },
 )
 def mto_competitiveness():
