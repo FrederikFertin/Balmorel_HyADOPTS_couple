@@ -444,13 +444,13 @@ _delayfixed_green_refinery_delayed = DelayFixed(
         "_smooth_green_refinery_desired_investment": {
             "initial": {
                 "green_refinery_level": 2,
-                "blue_refinery_level": 1,
                 "grey_refinery_level": 1,
+                "blue_refinery_level": 1,
             },
             "step": {
                 "green_refinery_level": 2,
-                "blue_refinery_level": 1,
                 "grey_refinery_level": 1,
+                "blue_refinery_level": 1,
                 "hba_stabilizer": 1,
             },
         }
@@ -539,8 +539,8 @@ def green_refinery_investment():
     depends_on={
         "refinery_h2_subsidy": 1,
         "green_refinery_bid_share": 1,
-        "refinery_equalizer": 1,
         "green_refinery_level": 1,
+        "refinery_equalizer": 1,
     },
 )
 def green_refinery_investment_share():
@@ -789,10 +789,10 @@ _delayfixed_grey_refinery_delayed = DelayFixed(
     comp_subtype="Normal",
     depends_on={
         "grey_h2_cost_difference": 2,
-        "grey_refinery": 1,
         "smr_lifetime": 1,
-        "slope_decom": 1,
+        "grey_refinery": 1,
         "intersec_decom": 1,
+        "slope_decom": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -943,7 +943,7 @@ _initial_initial_refinery_emissions = Initial(
     units="tCO2",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"initial_refinery_emissions": 1, "time": 1, "emissions_cap_lookup": 1},
+    depends_on={"initial_refinery_emissions": 1, "emissions_cap_lookup": 1, "time": 1},
 )
 def refinery_allocated_emissions():
     return initial_refinery_emissions() * emissions_cap_lookup(time())
@@ -1091,8 +1091,8 @@ def refinery_emissions():
     depends_on={
         "refinery_h2_subsidy": 1,
         "green_refinery_bid_share": 1,
-        "blue_refinery_level": 2,
         "grey_refinery_level": 2,
+        "blue_refinery_level": 2,
         "green_refinery_level": 1,
     },
 )
@@ -1463,8 +1463,8 @@ def sum_refinery_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "subsidized_green_refinery_investment": 1,
-        "green_h2_subsidy": 1,
         "refinery_h2_subsidy": 1,
+        "green_h2_subsidy": 1,
     },
 )
 def support_green_refinery():

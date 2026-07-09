@@ -121,8 +121,8 @@ def aec_opex():
         "green_h2_cost": 1,
         "grey_h2_cost": 1,
         "grey_h2_cost_wo_co2": 1,
-        "cc_capture_rate": 2,
         "smr_emission_factor": 2,
+        "cc_capture_rate": 2,
         "ccs_cost": 1,
     },
 )
@@ -142,7 +142,7 @@ def blue_h2_co2_wtp():
     units="€/kgH2",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"blue_h2_cost_wo_co2": 1, "carbon_tax": 1, "blue_h2_ef": 1},
+    depends_on={"blue_h2_cost_wo_co2": 1, "blue_h2_ef": 1, "carbon_tax": 1},
 )
 def blue_h2_cost():
     return blue_h2_cost_wo_co2() + blue_h2_ef() * carbon_tax() / 1000
@@ -167,8 +167,8 @@ def blue_h2_cost_wo_co2():
     depends_on={
         "smr_el_usage": 1,
         "electricity_emission_factor": 1,
-        "cc_capture_rate": 1,
         "smr_emission_factor": 1,
+        "cc_capture_rate": 1,
     },
 )
 def blue_h2_ef():
@@ -193,7 +193,7 @@ def blue_h2_fixed_costs():
     units="€/kgH2",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"smr_h2_variable_costs": 1, "ccs_opex": 1, "smr_emission_factor": 1},
+    depends_on={"smr_h2_variable_costs": 1, "smr_emission_factor": 1, "ccs_opex": 1},
 )
 def blue_h2_variable_costs():
     return smr_h2_variable_costs() + smr_emission_factor() / 1000 * ccs_opex()
@@ -485,9 +485,9 @@ def grey_h2_cost():
     comp_subtype="Normal",
     depends_on={
         "grey_h2_cost": 1,
-        "smr_af": 1,
-        "smr_capex": 1,
         "smr_capacity_factor": 1,
+        "smr_capex": 1,
+        "smr_af": 1,
     },
 )
 def grey_h2_cost_marginal():

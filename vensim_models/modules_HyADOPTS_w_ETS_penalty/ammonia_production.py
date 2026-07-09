@@ -29,8 +29,8 @@ def blue_nh3_co2_wtp():
     depends_on={
         "blue_nh3_cost_without_co2": 1,
         "blue_nh3_ef": 1,
-        "carbon_tax": 1,
         "nh3_lhv": 1,
+        "carbon_tax": 1,
     },
 )
 def blue_nh3_cost():
@@ -45,8 +45,8 @@ def blue_nh3_cost():
     depends_on={
         "grey_nh3_cost_without_h2": 1,
         "blue_h2_cost_wo_co2": 1,
-        "nh3_h2_usage": 1,
         "nh3_lhv": 1,
+        "nh3_h2_usage": 1,
     },
 )
 def blue_nh3_cost_without_co2():
@@ -82,8 +82,8 @@ def blue_nh3_ef():
     depends_on={
         "min_alternative_nh3_cost": 1,
         "green_nh3_cost_without_h2": 1,
-        "nh3_h2_usage": 1,
         "nh3_lhv": 1,
+        "nh3_h2_usage": 1,
     },
 )
 def fertilizer_h2_wtp():
@@ -102,8 +102,8 @@ def fertilizer_h2_wtp():
     depends_on={
         "green_nh3_cost_without_h2": 1,
         "fertilizer_h2_cost": 1,
-        "nh3_h2_usage": 1,
         "nh3_lhv": 1,
+        "nh3_h2_usage": 1,
     },
 )
 def fertilizer_nh3_cost():
@@ -122,8 +122,8 @@ def fertilizer_nh3_cost():
         "nh3_capex": 1,
         "nh3_af": 1,
         "nh3_opex": 1,
-        "green_nh3_operating_hours": 1,
         "nh3_lhv": 2,
+        "green_nh3_operating_hours": 1,
         "grid_electricity_price": 1,
         "nh3_el_usage": 1,
     },
@@ -159,8 +159,8 @@ def green_nh3_operating_hours():
     depends_on={
         "fertilizer_nh3_cost": 1,
         "grey_nh3_cost_without_co2": 1,
-        "grey_nh3_ef": 1,
         "nh3_lhv": 1,
+        "grey_nh3_ef": 1,
     },
 )
 def grey_nh3_co2_wtp():
@@ -180,8 +180,8 @@ def grey_nh3_co2_wtp():
     depends_on={
         "fertilizer_excess_activity": 1,
         "carbon_tax_w_penalty": 1,
-        "grey_nh3_ef": 2,
         "nh3_lhv": 2,
+        "grey_nh3_ef": 2,
         "carbon_tax": 1,
         "grey_nh3_cost_without_co2": 1,
     },
@@ -204,10 +204,10 @@ def grey_nh3_cost():
     comp_subtype="Normal",
     depends_on={
         "grey_nh3_cost": 1,
-        "nh3_capex": 1,
-        "grey_nh3_operating_hours": 1,
         "nh3_lhv": 1,
         "nh3_af": 1,
+        "nh3_capex": 1,
+        "grey_nh3_operating_hours": 1,
     },
 )
 def grey_nh3_cost_marginal():
@@ -224,9 +224,9 @@ def grey_nh3_cost_marginal():
     comp_subtype="Normal",
     depends_on={
         "grey_nh3_cost_without_h2": 1,
+        "nh3_lhv": 1,
         "grey_h2_cost_wo_co2": 1,
         "nh3_h2_usage": 1,
-        "nh3_lhv": 1,
     },
 )
 def grey_nh3_cost_without_co2():
@@ -364,8 +364,8 @@ def nh3_plant_lifetime():
     depends_on={
         "green_nh3_cost_without_h2": 1,
         "nh3_is_h2_cost": 1,
-        "nh3_h2_usage": 1,
         "nh3_lhv": 1,
+        "nh3_h2_usage": 1,
     },
 )
 def shipping_nh3_cost():

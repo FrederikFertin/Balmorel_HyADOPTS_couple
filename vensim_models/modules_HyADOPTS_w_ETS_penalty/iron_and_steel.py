@@ -255,8 +255,8 @@ def bf_bof_commissioning():
     depends_on={
         "ngdri_cost": 1,
         "bf_bof_cost": 3,
-        "bf_bof_ccs_cost": 1,
         "h2dri_cost": 1,
+        "bf_bof_ccs_cost": 1,
     },
 )
 def bf_bof_competitiveness():
@@ -377,10 +377,10 @@ _delayfixed_bf_bof_delayed = DelayFixed(
     comp_subtype="Normal",
     depends_on={
         "bf_bof_cost_difference": 2,
-        "slope_decom": 1,
-        "foundry_lifetime": 1,
-        "bf_bof": 1,
         "intersec_decom": 1,
+        "slope_decom": 1,
+        "bf_bof": 1,
+        "foundry_lifetime": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -735,15 +735,15 @@ _delayfixed_h2dri_eaf_decommissioning_subsidy_level = DelayFixed(
         "_smooth_h2dri_eaf_desired_investment": {
             "initial": {
                 "h2dri_eaf_level": 2,
+                "bf_bof_level": 1,
                 "bf_bof_ccs_level": 1,
                 "ngdri_eaf_level": 1,
-                "bf_bof_level": 1,
             },
             "step": {
                 "h2dri_eaf_level": 2,
+                "bf_bof_level": 1,
                 "bf_bof_ccs_level": 1,
                 "ngdri_eaf_level": 1,
-                "bf_bof_level": 1,
                 "hba_stabilizer": 1,
             },
         }
@@ -855,8 +855,8 @@ def h2dri_eaf_investment():
     depends_on={
         "steel_h2_subsidy": 1,
         "h2dri_eaf_bid_share": 1,
-        "h2dri_eaf_level": 1,
         "steel_equalizer": 1,
+        "h2dri_eaf_level": 1,
     },
 )
 def h2dri_eaf_investment_share():
@@ -909,8 +909,8 @@ def h2dri_eaf_sector_share():
             "step": {
                 "h2dri_eaf_commissioning_subsidy_level": 1,
                 "subsidized_h2dri_eaf_commissioning": 1,
-                "h2dri_eaf_decommissioning_subsidy_level": 1,
                 "subsidized_h2dri_eaf_decommissioning": 1,
+                "h2dri_eaf_decommissioning_subsidy_level": 1,
             },
         }
     },
@@ -1195,7 +1195,7 @@ def secondary_sector_growth():
     units="tCO2",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"initial_steel_emissions": 1, "time": 1, "emissions_cap_lookup": 1},
+    depends_on={"initial_steel_emissions": 1, "emissions_cap_lookup": 1, "time": 1},
 )
 def steel_allocated_emissions():
     return initial_steel_emissions() * emissions_cap_lookup(time())
@@ -1209,12 +1209,12 @@ def steel_allocated_emissions():
     depends_on={
         "bf_bof_sector_share": 1,
         "bf_bof_cost": 1,
-        "bf_bof_ccs_sector_share": 1,
         "bf_bof_ccs_cost": 1,
-        "h2dri_eaf_sector_share": 1,
+        "bf_bof_ccs_sector_share": 1,
         "h2dri_cost": 1,
-        "ngdri_eaf_sector_share": 1,
+        "h2dri_eaf_sector_share": 1,
         "ngdri_cost": 1,
+        "ngdri_eaf_sector_share": 1,
     },
 )
 def steel_average_cost():
@@ -1334,10 +1334,10 @@ def steel_emissions():
     comp_subtype="Normal",
     depends_on={
         "steel_h2_subsidy": 1,
-        "bf_bof_ccs_level": 2,
-        "h2dri_eaf_bid_share": 1,
-        "ngdri_eaf_level": 2,
         "bf_bof_level": 2,
+        "h2dri_eaf_bid_share": 1,
+        "bf_bof_ccs_level": 2,
+        "ngdri_eaf_level": 2,
         "h2dri_eaf_level": 1,
     },
 )
@@ -1640,8 +1640,8 @@ def sum_steel_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "subsidized_h2dri_eaf_investment": 1,
-        "green_h2_subsidy": 1,
         "steel_h2_subsidy": 1,
+        "green_h2_subsidy": 1,
     },
 )
 def support_h2dri_eaf():
