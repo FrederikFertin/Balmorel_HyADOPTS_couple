@@ -118,10 +118,10 @@ def plot_figure_4(model_results_dictionary = dict) -> None:
     return None
 
 if __name__ == "__main__":
-    baseline_results = pd.read_csv("vensim_results\\baseline_results.csv", index_col=0)
-    subsidy_results = pd.read_csv("vensim_results\\subsidy_results.csv", index_col=0)
-    hba_results = pd.read_csv("vensim_results\\hba_results.csv", index_col=0)
-    mandate_results = pd.read_csv("vensim_results\\mandate_results.csv", index_col=0)
+    baseline_results = pd.read_csv("vensim_results_main\\old\\baseline_results.csv", index_col=0)
+    subsidy_results = pd.read_csv("vensim_results_main\\old\\subsidy_results.csv", index_col=0)
+    hba_results = pd.read_csv("vensim_results_main\\old\\hba_results.csv", index_col=0)
+    mandate_results = pd.read_csv("vensim_results_main\\old\\mandate_results.csv", index_col=0)
 
     result_dictionary = {"baseline": baseline_results,
                         "subsidy": subsidy_results,

@@ -78,8 +78,8 @@ def diesel_lhv():
     depends_on={
         "diesel_cost_wo_co2": 1,
         "diesel_emission_factor": 1,
-        "diesel_lhv": 1,
         "carbon_tax": 1,
+        "diesel_lhv": 1,
     },
 )
 def diesel_price():
@@ -158,8 +158,8 @@ def grey_ng_cost():
     depends_on={
         "is_excess_activity": 1,
         "ds_excess_activity": 1,
-        "hfo_emission_factor": 2,
         "carbon_tax_w_penalty": 1,
+        "hfo_emission_factor": 2,
         "carbon_tax": 1,
         "oil_price": 1,
     },
@@ -208,8 +208,8 @@ def hfo_lhv():
         "ia_excess_emissions": 1,
         "da_excess_emissions": 1,
         "hard_regulation": 1,
-        "jetfuel_emission_factor": 2,
         "carbon_tax_w_penalty": 1,
+        "jetfuel_emission_factor": 2,
         "carbon_tax": 1,
         "jetfuel_cost_wo_co2": 1,
     },

@@ -33,7 +33,7 @@ def aviation_excess_activity():
     depends_on={"_integ_biokero_ia": 1},
     other_deps={
         "_integ_biokero_ia": {
-            "initial": {},
+            "initial": {"ia_initial_sector_activity": 1, "biokero_ia_initial_share": 1},
             "step": {"biokero_ia_commissioning": 1, "biokero_ia_decommissioning": 1},
         }
     },
@@ -44,7 +44,7 @@ def biokero_ia():
 
 _integ_biokero_ia = Integ(
     lambda: biokero_ia_commissioning() - biokero_ia_decommissioning(),
-    lambda: 0,
+    lambda: ia_initial_sector_activity() * biokero_ia_initial_share(),
     "_integ_biokero_ia",
 )
 
@@ -185,13 +185,13 @@ _delayfixed_biokero_ia_decommissioning_subsidy_level = DelayFixed(
         "_smooth_biokero_ia_desired_investment": {
             "initial": {
                 "biokero_ia_level": 2,
-                "synkero_ia_level": 1,
                 "jetfuel_ia_level": 1,
+                "synkero_ia_level": 1,
             },
             "step": {
                 "biokero_ia_level": 2,
-                "synkero_ia_level": 1,
                 "jetfuel_ia_level": 1,
+                "synkero_ia_level": 1,
             },
         }
     },
@@ -252,6 +252,13 @@ def biokero_ia_hba_volume():
         * 3.6
         * biokero_ia_bid_share()
     )
+
+
+@component.add(
+    name="BioKero IA initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def biokero_ia_initial_share():
+    return 0
 
 
 @component.add(
@@ -370,8 +377,8 @@ def biokero_ia_sector_share():
             "step": {
                 "biokero_ia_commissioning_subsidy_level": 1,
                 "subsidized_biokero_ia_commissioning": 1,
-                "subsidized_biokero_ia_decommissioning": 1,
                 "biokero_ia_decommissioning_subsidy_level": 1,
+                "subsidized_biokero_ia_decommissioning": 1,
             },
         }
     },
@@ -395,7 +402,7 @@ _integ_biokero_ia_subsidy_cost = Integ(
     units="tCO2",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"initial_ia_emissions": 1, "emissions_cap_lookup": 1, "time": 1},
+    depends_on={"initial_ia_emissions": 1, "time": 1, "emissions_cap_lookup": 1},
 )
 def ia_allocated_emissions():
     return initial_ia_emissions() * emissions_cap_lookup(time())
@@ -485,11 +492,11 @@ def ia_effective_cost():
     comp_subtype="Normal",
     depends_on={
         "biokero_h2_subsidy": 1,
-        "jetfuel_ia_level": 4,
         "synkero_h2_subsidy": 2,
-        "biokero_ia_bid_share": 2,
         "synkero_ia_bid_share": 2,
+        "jetfuel_ia_level": 4,
         "synkero_ia_level": 2,
+        "biokero_ia_bid_share": 2,
         "biokero_ia_level": 2,
     },
 )
@@ -792,10 +799,10 @@ _initial_initial_ia_emissions = Initial(
     depends_on={
         "biokero_ia_sector_share": 1,
         "biokero_cost": 1,
-        "jetfuel_cost": 1,
         "jetfuel_ia_sector_share": 1,
-        "synkero_ia_sector_share": 1,
+        "jetfuel_cost": 1,
         "synkero_cost": 1,
+        "synkero_ia_sector_share": 1,
     },
 )
 def international_aviation_average_cost():
@@ -933,7 +940,7 @@ def jetfuel_excess_share():
     depends_on={"_integ_jetfuel_ia": 1},
     other_deps={
         "_integ_jetfuel_ia": {
-            "initial": {"ia_initial_sector_activity": 1},
+            "initial": {"ia_initial_sector_activity": 1, "jetfuel_ia_initial_share": 1},
             "step": {
                 "jetfuel_ia_commissioning": 1,
                 "jetfuel_ia_decommissioning": 1,
@@ -950,7 +957,7 @@ _integ_jetfuel_ia = Integ(
     lambda: jetfuel_ia_commissioning()
     - jetfuel_ia_decommissioning()
     - jetfuel_ia_economic_decommissioning(),
-    lambda: ia_initial_sector_activity(),
+    lambda: ia_initial_sector_activity() * jetfuel_ia_initial_share(),
     "_integ_jetfuel_ia",
 )
 
@@ -1054,7 +1061,11 @@ _smooth_jetfuel_ia_decommissioning = Smooth(
     depends_on={"_delayfixed_jetfuel_ia_delayed": 1},
     other_deps={
         "_delayfixed_jetfuel_ia_delayed": {
-            "initial": {"ia_initial_sector_activity": 1, "jetfuel_lockin_period": 2},
+            "initial": {
+                "ia_initial_sector_activity": 1,
+                "jetfuel_ia_initial_share": 1,
+                "jetfuel_lockin_period": 2,
+            },
             "step": {"jetfuel_ia_commissioning": 1},
         }
     },
@@ -1066,7 +1077,9 @@ def jetfuel_ia_delayed():
 _delayfixed_jetfuel_ia_delayed = DelayFixed(
     lambda: jetfuel_ia_commissioning(),
     lambda: jetfuel_lockin_period(),
-    lambda: ia_initial_sector_activity() / jetfuel_lockin_period(),
+    lambda: ia_initial_sector_activity()
+    * jetfuel_ia_initial_share()
+    / jetfuel_lockin_period(),
     time_step,
     "_delayfixed_jetfuel_ia_delayed",
 )
@@ -1079,10 +1092,10 @@ _delayfixed_jetfuel_ia_delayed = DelayFixed(
     comp_subtype="Normal",
     depends_on={
         "jetfuel_cost_difference": 2,
-        "jetfuel_lockin_period": 1,
         "intersec_decom": 1,
-        "slope_decom": 1,
+        "jetfuel_lockin_period": 1,
         "jetfuel_ia": 1,
+        "slope_decom": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -1134,6 +1147,13 @@ _delayn_jetfuel_ia_economic_decommissioning_delayed = DelayN(
     time_step,
     "_delayn_jetfuel_ia_economic_decommissioning_delayed",
 )
+
+
+@component.add(
+    name="Jetfuel IA initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def jetfuel_ia_initial_share():
+    return 1
 
 
 @component.add(
@@ -1501,7 +1521,7 @@ def support_synkero_ia():
     depends_on={"_integ_synkero_ia": 1},
     other_deps={
         "_integ_synkero_ia": {
-            "initial": {},
+            "initial": {"synkero_ia_initial_share": 1, "ia_initial_sector_activity": 1},
             "step": {"synkero_ia_commissioning": 1, "synkero_ia_decommissioning": 1},
         }
     },
@@ -1512,7 +1532,7 @@ def synkero_ia():
 
 _integ_synkero_ia = Integ(
     lambda: synkero_ia_commissioning() - synkero_ia_decommissioning(),
-    lambda: 0,
+    lambda: synkero_ia_initial_share() * ia_initial_sector_activity(),
     "_integ_synkero_ia",
 )
 
@@ -1653,13 +1673,13 @@ _delayfixed_synkero_ia_decommissioning_subsidy_level = DelayFixed(
         "_smooth_synkero_ia_desired_investment": {
             "initial": {
                 "synkero_ia_level": 2,
-                "biokero_ia_level": 1,
                 "jetfuel_ia_level": 1,
+                "biokero_ia_level": 1,
             },
             "step": {
                 "synkero_ia_level": 2,
-                "biokero_ia_level": 1,
                 "jetfuel_ia_level": 1,
+                "biokero_ia_level": 1,
             },
         }
     },
@@ -1715,6 +1735,13 @@ def synkero_ia_hba_volume():
         * 3.6
         * synkero_ia_bid_share()
     )
+
+
+@component.add(
+    name="SynKero IA initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def synkero_ia_initial_share():
+    return 0
 
 
 @component.add(

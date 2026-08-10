@@ -267,6 +267,6 @@ def load_balmorel_fullloadhours(gdx_file = 'MainResults.gdx',
     return df_fullloadhours
 
 if __name__ == "__main__":
-    out1,out2 = load_balmorel_electricity_prices(gdx_file='MainResults_loop4.gdx',
-                                        path='C:\\GitHub\\h2_system_dynamics_paper\\gdxfiles')
-    print(out2)
+    out1,out2 = load_balmorel_electricity_prices(gdx_file='MainResults_mandate4.gdx',
+                                        path='C:\\GitHub\\Balmorel_HyADOPTS_couple\\gdxfiles')
+    print(out1,out2)

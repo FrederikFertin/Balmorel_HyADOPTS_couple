@@ -11,7 +11,7 @@ Translated using PySD version 3.14.3
     depends_on={"_integ_biokero_da": 1},
     other_deps={
         "_integ_biokero_da": {
-            "initial": {},
+            "initial": {"biokero_da_initial_share": 1, "da_initial_sector_activity": 1},
             "step": {"biokero_da_commissioning": 1, "biokero_da_decommissioning": 1},
         }
     },
@@ -22,7 +22,7 @@ def biokero_da():
 
 _integ_biokero_da = Integ(
     lambda: biokero_da_commissioning() - biokero_da_decommissioning(),
-    lambda: 0,
+    lambda: biokero_da_initial_share() * da_initial_sector_activity(),
     "_integ_biokero_da",
 )
 
@@ -230,6 +230,13 @@ def biokero_da_hba_volume():
 
 
 @component.add(
+    name="BioKero DA initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def biokero_da_initial_share():
+    return 0
+
+
+@component.add(
     name="BioKero DA inno switch",
     units="Dmnl",
     comp_type="Auxiliary",
@@ -345,8 +352,8 @@ def biokero_da_sector_share():
             "step": {
                 "biokero_da_commissioning_subsidy_level": 1,
                 "subsidized_biokero_da_commissioning": 1,
-                "biokero_da_decommissioning_subsidy_level": 1,
                 "subsidized_biokero_da_decommissioning": 1,
+                "biokero_da_decommissioning_subsidy_level": 1,
             },
         }
     },
@@ -370,7 +377,7 @@ _integ_biokero_da_subsidy_cost = Integ(
     units="tCO2",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"initial_da_emissions": 1, "emissions_cap_lookup": 1, "time": 1},
+    depends_on={"initial_da_emissions": 1, "time": 1, "emissions_cap_lookup": 1},
 )
 def da_allocated_emissions():
     return initial_da_emissions() * emissions_cap_lookup(time())
@@ -460,11 +467,11 @@ def da_effective_cost():
     comp_subtype="Normal",
     depends_on={
         "biokero_h2_subsidy": 1,
-        "jetfuel_da_level": 4,
-        "synkero_da_level": 2,
         "synkero_h2_subsidy": 2,
-        "synkero_da_bid_share": 2,
+        "synkero_da_level": 2,
         "biokero_da_bid_share": 2,
+        "synkero_da_bid_share": 2,
+        "jetfuel_da_level": 4,
         "biokero_da_level": 2,
     },
 )
@@ -757,8 +764,8 @@ _hardcodedlookup_da_projected_demand = HardcodedLookups(
     depends_on={
         "biokero_cost": 1,
         "biokero_da_sector_share": 1,
-        "jetfuel_cost": 1,
         "jetfuel_da_sector_share": 1,
+        "jetfuel_cost": 1,
         "synkero_cost": 1,
         "synkero_da_sector_share": 1,
     },
@@ -881,7 +888,7 @@ _initial_initial_da_emissions = Initial(
     depends_on={"_integ_jetfuel_da": 1},
     other_deps={
         "_integ_jetfuel_da": {
-            "initial": {"da_initial_sector_activity": 1},
+            "initial": {"da_initial_sector_activity": 1, "jetfuel_da_initial_share": 1},
             "step": {
                 "jetfuel_da_commissioning": 1,
                 "jetfuel_da_decommissioning": 1,
@@ -898,7 +905,7 @@ _integ_jetfuel_da = Integ(
     lambda: jetfuel_da_commissioning()
     - jetfuel_da_decommissioning()
     - jetfuel_da_economic_decommissioning(),
-    lambda: da_initial_sector_activity(),
+    lambda: da_initial_sector_activity() * jetfuel_da_initial_share(),
     "_integ_jetfuel_da",
 )
 
@@ -1002,7 +1009,11 @@ _smooth_jetfuel_da_decommissioning = Smooth(
     depends_on={"_delayfixed_jetfuel_da_delayed": 1},
     other_deps={
         "_delayfixed_jetfuel_da_delayed": {
-            "initial": {"da_initial_sector_activity": 1, "jetfuel_lockin_period": 2},
+            "initial": {
+                "da_initial_sector_activity": 1,
+                "jetfuel_da_initial_share": 1,
+                "jetfuel_lockin_period": 2,
+            },
             "step": {"jetfuel_da_commissioning": 1},
         }
     },
@@ -1014,7 +1025,9 @@ def jetfuel_da_delayed():
 _delayfixed_jetfuel_da_delayed = DelayFixed(
     lambda: jetfuel_da_commissioning(),
     lambda: jetfuel_lockin_period(),
-    lambda: da_initial_sector_activity() / jetfuel_lockin_period(),
+    lambda: da_initial_sector_activity()
+    * jetfuel_da_initial_share()
+    / jetfuel_lockin_period(),
     time_step,
     "_delayfixed_jetfuel_da_delayed",
 )
@@ -1027,9 +1040,9 @@ _delayfixed_jetfuel_da_delayed = DelayFixed(
     comp_subtype="Normal",
     depends_on={
         "jetfuel_cost_difference": 2,
-        "jetfuel_lockin_period": 1,
-        "jetfuel_da": 1,
         "intersec_decom": 1,
+        "jetfuel_da": 1,
+        "jetfuel_lockin_period": 1,
         "slope_decom": 1,
         "economic_decommissioning": 1,
     },
@@ -1092,6 +1105,13 @@ _delayn_jetfuel_da_economic_decommissioning_delayed = DelayN(
 )
 def jetfuel_da_excess_share():
     return float(np.maximum(0, jetfuel_da_sector_share() - (1 - saf_min_share())))
+
+
+@component.add(
+    name="Jetfuel DA initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def jetfuel_da_initial_share():
+    return 1
 
 
 @component.add(
@@ -1424,7 +1444,7 @@ def support_synkero_da():
     depends_on={"_integ_synkero_da": 1},
     other_deps={
         "_integ_synkero_da": {
-            "initial": {},
+            "initial": {"synkero_da_initial_share": 1, "da_initial_sector_activity": 1},
             "step": {"synkero_da_commissioning": 1, "synkero_da_decommissioning": 1},
         }
     },
@@ -1435,7 +1455,7 @@ def synkero_da():
 
 _integ_synkero_da = Integ(
     lambda: synkero_da_commissioning() - synkero_da_decommissioning(),
-    lambda: 0,
+    lambda: synkero_da_initial_share() * da_initial_sector_activity(),
     "_integ_synkero_da",
 )
 
@@ -1641,6 +1661,13 @@ def synkero_da_hba_volume():
 
 
 @component.add(
+    name="SynKero DA initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def synkero_da_initial_share():
+    return 0
+
+
+@component.add(
     name="SynKero DA inno switch",
     units="Dmnl",
     comp_type="Auxiliary",
@@ -1756,8 +1783,8 @@ def synkero_da_sector_share():
             "step": {
                 "synkero_da_commissioning_subsidy_level": 1,
                 "subsidized_synkero_da_commissioning": 1,
-                "synkero_da_decommissioning_subsidy_level": 1,
                 "subsidized_synkero_da_decommissioning": 1,
+                "synkero_da_decommissioning_subsidy_level": 1,
             },
         }
     },

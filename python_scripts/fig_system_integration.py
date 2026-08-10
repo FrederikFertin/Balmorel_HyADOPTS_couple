@@ -86,11 +86,28 @@ def plot_system_integration(gdx_file='MainResults.gdx',
         econ_data[gdx] = eco
 
         # if i == 3:
-        print(g_cap)
-        print(eco)
-        print(prod)
+        # print(g_cap)
+        # print(eco)
+        # print(prod)
 
     
+    
+    # Combine economic data from all gdx files into a single dataframe
+    # econ_data currently maps gdx filename -> eco dataframe (indexed by Y)
+    # econ_df = pd.concat(econ_data, names=['GDX','Y']).reset_index()
+    # Keep Y as column name consistent with other code
+    # econ_df.rename(columns={'Y': 'Year'}, inplace=True)
+    # rename_gdx_to_scenario = {
+    #     'MainResults_base.gdx': 'Baseline (1)',
+    #     'MainResults_subsidy.gdx': 'Premium (2)',
+    #     'MainResults_hba.gdx': 'Auction (3)',
+    #     'MainResults_mandate.gdx': 'Mandate (4)',
+    # }
+    # econ_df['Scenario'] = econ_df['GDX'].map(rename_gdx_to_scenario)
+    # econ_df.drop(columns='GDX', inplace=True)
+    # print(econ_df)
+    # econ_df.to_csv("vensim_results\\system_cost.csv", index=False)
+
     colors = {
         'WIND-ON': '#828BF2',
         'WIND-OFF': '#2F3EEA',
@@ -167,8 +184,8 @@ def plot_system_integration(gdx_file='MainResults.gdx',
         axs[(0,i)].set_xlabel('', fontsize=10)
         axs[(0,i)].set_xticklabels([])
         axs[(1,i)].set_xlabel('Year', fontsize=10)
-        axs[(0,i)].set_ylim(0,2000)
-        axs[(1,i)].set_ylim(0, 300)
+        axs[(0,i)].set_ylim(0,1750)
+        axs[(1,i)].set_ylim(0, 250)
         axs[(0,i)].grid(axis='y', linestyle='--', alpha=0.7, linewidth=0.7, zorder=-10)
         axs[(1,i)].grid(axis='y', linestyle='--', alpha=0.7, linewidth=0.7, zorder=-10)
 
@@ -180,5 +197,5 @@ def plot_system_integration(gdx_file='MainResults.gdx',
 
 if __name__ == "__main__":
     gdx_files = ['MainResults_base.gdx','MainResults_subsidy.gdx','MainResults_hba.gdx','MainResults_mandate.gdx']
-    path = 'C:\\GitHub\\h2_system_dynamics_paper\\gdxfiles'
+    path = 'C:\\GitHub\\Balmorel_HyADOPTS_couple\\gdxfiles'
     plot_system_integration(gdx_file=gdx_files,path=path)

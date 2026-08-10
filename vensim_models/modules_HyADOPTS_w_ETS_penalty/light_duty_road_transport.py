@@ -61,7 +61,7 @@ _initial_initial_ld_emissions = Initial(
     units="tCO2",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"initial_ld_emissions": 1, "emissions_cap_lookup": 1, "time": 1},
+    depends_on={"initial_ld_emissions": 1, "time": 1, "emissions_cap_lookup": 1},
 )
 def ld_allocated_emissions():
     return initial_ld_emissions() * emissions_cap_lookup(time())
@@ -75,8 +75,8 @@ def ld_allocated_emissions():
     depends_on={
         "ld_bev_sector_share": 1,
         "ld_be_lco": 1,
-        "ld_fc_lco": 1,
         "ld_fcev_sector_share": 1,
+        "ld_fc_lco": 1,
         "ld_fossil_sector_share": 1,
         "ld_ice_lco": 1,
         "diesel_lhv": 1,
@@ -130,7 +130,7 @@ _integ_ld_backlog = Integ(
     depends_on={"_integ_ld_bev": 1},
     other_deps={
         "_integ_ld_bev": {
-            "initial": {"ld_initial_sector_activity": 1},
+            "initial": {"ld_initial_sector_activity": 1, "ld_bev_initial_share": 1},
             "step": {"ld_bev_commissioning": 1, "ld_bev_decommissioning": 1},
         }
     },
@@ -141,7 +141,7 @@ def ld_bev():
 
 _integ_ld_bev = Integ(
     lambda: ld_bev_commissioning() - ld_bev_decommissioning(),
-    lambda: ld_initial_sector_activity() * 0.014,
+    lambda: ld_initial_sector_activity() * ld_bev_initial_share(),
     "_integ_ld_bev",
 )
 
@@ -214,8 +214,8 @@ def ld_bev_decommissioning():
     depends_on={
         "ld_bev": 1,
         "ld_ice_efficiency": 1,
-        "charging_efficiency": 1,
         "ld_ev_efficiency": 1,
+        "charging_efficiency": 1,
         "electricity_emission_factor": 1,
     },
 )
@@ -227,6 +227,11 @@ def ld_bev_emissions():
         * electricity_emission_factor()
         * 1000
     )
+
+
+@component.add(name="LD BEV initial share", comp_type="Constant", comp_subtype="Normal")
+def ld_bev_initial_share():
+    return 0.014
 
 
 @component.add(
@@ -318,8 +323,8 @@ def ld_bev_sector_share():
     depends_on={
         "ld_forecast_demand": 1,
         "sum_ld_decommissioning": 1,
-        "ld_backlog": 1,
         "car_procurement_time": 1,
+        "ld_backlog": 1,
         "sum_ld_activity": 1,
         "innovators": 1,
     },
@@ -367,9 +372,9 @@ def ld_effective_cost():
     comp_subtype="Normal",
     depends_on={
         "ld_fcev_h2_subsidy": 1,
-        "ld_fossil_level": 2,
-        "ld_fcev_bid_share": 1,
         "ld_bev_level": 2,
+        "ld_fcev_bid_share": 1,
+        "ld_fossil_level": 2,
         "ld_fcev_level": 1,
     },
 )
@@ -400,7 +405,7 @@ def ld_excess_emissions():
     depends_on={"_integ_ld_fcev": 1},
     other_deps={
         "_integ_ld_fcev": {
-            "initial": {},
+            "initial": {"ld_initial_sector_activity": 1, "ld_fcev_initial_share": 1},
             "step": {"ld_fcev_commissioning": 1, "ld_fcev_decommissioning": 1},
         }
     },
@@ -411,7 +416,7 @@ def ld_fcev():
 
 _integ_ld_fcev = Integ(
     lambda: ld_fcev_commissioning() - ld_fcev_decommissioning(),
-    lambda: 0,
+    lambda: ld_initial_sector_activity() * ld_fcev_initial_share(),
     "_integ_ld_fcev",
 )
 
@@ -545,8 +550,8 @@ _delayfixed_ld_fcev_decommissioning_subsidy_level = DelayFixed(
     depends_on={"_smooth_ld_fcev_desired_investment": 1},
     other_deps={
         "_smooth_ld_fcev_desired_investment": {
-            "initial": {"ld_fcev_level": 2, "ld_fossil_level": 1, "ld_bev_level": 1},
-            "step": {"ld_fcev_level": 2, "ld_fossil_level": 1, "ld_bev_level": 1},
+            "initial": {"ld_fcev_level": 2, "ld_bev_level": 1, "ld_fossil_level": 1},
+            "step": {"ld_fcev_level": 2, "ld_bev_level": 1, "ld_fossil_level": 1},
         }
     },
 )
@@ -585,6 +590,13 @@ def ld_fcev_hba_volume():
         / h2_lhv()
         * ld_fcev_bid_share()
     )
+
+
+@component.add(
+    name="LD FCEV initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def ld_fcev_initial_share():
+    return 0
 
 
 @component.add(
@@ -689,8 +701,8 @@ def ld_fcev_sector_share():
             "step": {
                 "ld_fcev_commissioning_subsidy_level": 1,
                 "subsidized_ld_fcev_commissioning": 1,
-                "ld_fcev_decommissioning_subsidy_level": 1,
                 "subsidized_ld_fcev_decommissioning": 1,
+                "ld_fcev_decommissioning_subsidy_level": 1,
             },
         }
     },
@@ -741,7 +753,7 @@ _forecast_ld_forecast_demand = Forecast(
     depends_on={"_integ_ld_fossil": 1},
     other_deps={
         "_integ_ld_fossil": {
-            "initial": {"ld_initial_sector_activity": 1},
+            "initial": {"ld_initial_sector_activity": 1, "ld_fossil_initial_share": 1},
             "step": {
                 "ld_fossil_commissioning": 1,
                 "ld_fossil_decommissioning": 1,
@@ -760,7 +772,7 @@ _integ_ld_fossil = Integ(
     - ld_fossil_decommissioning()
     - ld_fossil_early_decommissioning()
     - ld_fossil_economic_decommissioning(),
-    lambda: ld_initial_sector_activity() * 0.986,
+    lambda: ld_initial_sector_activity() * ld_fossil_initial_share(),
     "_integ_ld_fossil",
 )
 
@@ -872,7 +884,11 @@ _smooth_ld_fossil_decommissioning = Smooth(
     depends_on={"_delayfixed_ld_fossil_delayed": 1},
     other_deps={
         "_delayfixed_ld_fossil_delayed": {
-            "initial": {"ld_initial_sector_activity": 1, "car_lifetime": 2},
+            "initial": {
+                "ld_initial_sector_activity": 1,
+                "ld_fossil_initial_share": 1,
+                "car_lifetime": 2,
+            },
             "step": {"ld_fossil_commissioning": 1},
         }
     },
@@ -884,7 +900,7 @@ def ld_fossil_delayed():
 _delayfixed_ld_fossil_delayed = DelayFixed(
     lambda: ld_fossil_commissioning(),
     lambda: car_lifetime(),
-    lambda: ld_initial_sector_activity() / car_lifetime(),
+    lambda: ld_initial_sector_activity() * ld_fossil_initial_share() / car_lifetime(),
     time_step,
     "_delayfixed_ld_fossil_delayed",
 )
@@ -908,10 +924,10 @@ def ld_fossil_early_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "ld_fossil_cost_difference": 2,
-        "intersec_decom": 1,
         "car_lifetime": 1,
-        "ld_fossil": 1,
+        "intersec_decom": 1,
         "slope_decom": 1,
+        "ld_fossil": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -977,6 +993,13 @@ _delayn_ld_fossil_economic_decommissioning_delayed = DelayN(
 )
 def ld_fossil_emissions():
     return ld_fossil() * diesel_emission_factor() * 10**6
+
+
+@component.add(
+    name="LD Fossil initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def ld_fossil_initial_share():
+    return 0.986
 
 
 @component.add(

@@ -27,7 +27,7 @@ def alternative_meoh_cost():
     depends_on={"_integ_biomeoh": 1},
     other_deps={
         "_integ_biomeoh": {
-            "initial": {},
+            "initial": {"meoh_initial_sector_activity": 1, "biomeoh_initial_share": 1},
             "step": {"biomeoh_commissioning": 1, "biomeoh_decommissioning": 1},
         }
     },
@@ -38,7 +38,7 @@ def biomeoh():
 
 _integ_biomeoh = Integ(
     lambda: biomeoh_commissioning() - biomeoh_decommissioning(),
-    lambda: 0,
+    lambda: meoh_initial_sector_activity() * biomeoh_initial_share(),
     "_integ_biomeoh",
 )
 
@@ -189,15 +189,15 @@ _delayfixed_biomeoh_decommissioning_subsidy_level = DelayFixed(
         "_smooth_biomeoh_desired_investment": {
             "initial": {
                 "biomeoh_level": 2,
-                "grey_meoh_level": 1,
                 "blue_meoh_level": 1,
                 "emeoh_level": 1,
+                "grey_meoh_level": 1,
             },
             "step": {
                 "biomeoh_level": 2,
-                "grey_meoh_level": 1,
                 "blue_meoh_level": 1,
                 "emeoh_level": 1,
+                "grey_meoh_level": 1,
             },
         }
     },
@@ -246,6 +246,13 @@ def biomeoh_hydrogen_demand():
     Convert from GWh to GJ, then from GJ to tons fuel, then from tons fuel to tons H2. Example 1: MeOH cons. [GWh] * 3600 [GJ/GWh] / 19.9 [GJ/t] / 15.7 [t MeOH/t H2] Example 2: NH3 cons. [GWh] * 3600 [GJ/GWh] / 18.6 [GJ/t] / 5.56 [t NH3/t H2]
     """
     return biomeoh() / biomeoh_h2_usage() * 10**6
+
+
+@component.add(
+    name="BioMeOH initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def biomeoh_initial_share():
+    return 0
 
 
 @component.add(
@@ -353,8 +360,8 @@ def biomeoh_sector_share():
             "step": {
                 "biomeoh_commissioning_subsidy_level": 1,
                 "subsidized_biomeoh_commissioning": 1,
-                "biomeoh_decommissioning_subsidy_level": 1,
                 "subsidized_biomeoh_decommissioning": 1,
+                "biomeoh_decommissioning_subsidy_level": 1,
             },
         }
     },
@@ -379,7 +386,10 @@ _integ_biomeoh_subsidy_cost = Integ(
     depends_on={"_integ_blue_meoh": 1},
     other_deps={
         "_integ_blue_meoh": {
-            "initial": {},
+            "initial": {
+                "meoh_initial_sector_activity": 1,
+                "blue_meoh_initial_share": 1,
+            },
             "step": {"blue_meoh_commissioning": 1, "blue_meoh_decommissioning": 1},
         }
     },
@@ -390,7 +400,7 @@ def blue_meoh():
 
 _integ_blue_meoh = Integ(
     lambda: blue_meoh_commissioning() - blue_meoh_decommissioning(),
-    lambda: 0,
+    lambda: meoh_initial_sector_activity() * blue_meoh_initial_share(),
     "_integ_blue_meoh",
 )
 
@@ -479,8 +489,8 @@ def blue_meoh_decommissioning():
     depends_on={
         "electricity_emission_factor": 1,
         "convmeoh_electricity_usage": 1,
-        "convmeoh_emission_factor": 1,
         "cc_capture_rate": 1,
+        "convmeoh_emission_factor": 1,
     },
 )
 def blue_meoh_ef():
@@ -499,6 +509,13 @@ def blue_meoh_ef():
 )
 def blue_meoh_emissions():
     return blue_meoh() * blue_meoh_ef() * 10**6
+
+
+@component.add(
+    name="Blue MeOH initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def blue_meoh_initial_share():
+    return 0
 
 
 @component.add(
@@ -597,7 +614,7 @@ def blue_meoh_sector_share():
     depends_on={"_integ_emeoh": 1},
     other_deps={
         "_integ_emeoh": {
-            "initial": {},
+            "initial": {"emeoh_initial_share": 1, "meoh_initial_sector_activity": 1},
             "step": {"emeoh_commissioning": 1, "emeoh_decommissioning": 1},
         }
     },
@@ -607,7 +624,9 @@ def emeoh():
 
 
 _integ_emeoh = Integ(
-    lambda: emeoh_commissioning() - emeoh_decommissioning(), lambda: 0, "_integ_emeoh"
+    lambda: emeoh_commissioning() - emeoh_decommissioning(),
+    lambda: emeoh_initial_share() * meoh_initial_sector_activity(),
+    "_integ_emeoh",
 )
 
 
@@ -758,15 +777,15 @@ _delayfixed_emeoh_decommissioning_subsidy_level = DelayFixed(
         "_smooth_emeoh_desired_investment": {
             "initial": {
                 "emeoh_level": 2,
+                "blue_meoh_level": 1,
                 "biomeoh_level": 1,
                 "grey_meoh_level": 1,
-                "blue_meoh_level": 1,
             },
             "step": {
                 "emeoh_level": 2,
+                "blue_meoh_level": 1,
                 "biomeoh_level": 1,
                 "grey_meoh_level": 1,
-                "blue_meoh_level": 1,
             },
         }
     },
@@ -813,6 +832,11 @@ def emeoh_hydrogen_demand():
     Convert from GWh to GJ, then from GJ to tons fuel, then from tons fuel to tons H2. Example 1: MeOH cons. [GWh] * 3600 [GJ/GWh] / 19.9 [GJ/t] / 15.7 [t MeOH/t H2] Example 2: NH3 cons. [GWh] * 3600 [GJ/GWh] / 18.6 [GJ/t] / 5.56 [t NH3/t H2]
     """
     return emeoh() / emeoh_h2_usage() * 10**6
+
+
+@component.add(name="eMeOH initial share", comp_type="Constant", comp_subtype="Normal")
+def emeoh_initial_share():
+    return 0
 
 
 @component.add(
@@ -942,12 +966,12 @@ _integ_emeoh_subsidy_cost = Integ(
     comp_subtype="Normal",
     depends_on={
         "biomeoh_h2_subsidy": 1,
-        "emeoh_bid_share": 2,
-        "biomeoh_bid_share": 2,
-        "emeoh_level": 2,
         "grey_meoh_level": 4,
         "blue_meoh_level": 4,
         "emeoh_h2_subsidy": 2,
+        "biomeoh_bid_share": 2,
+        "emeoh_bid_share": 2,
+        "emeoh_level": 2,
         "biomeoh_level": 2,
     },
 )
@@ -1010,7 +1034,10 @@ def green_meoh_av_cost():
     depends_on={"_integ_grey_meoh": 1},
     other_deps={
         "_integ_grey_meoh": {
-            "initial": {"meoh_initial_sector_activity": 1},
+            "initial": {
+                "meoh_initial_sector_activity": 1,
+                "grey_meoh_initial_share": 1,
+            },
             "step": {
                 "grey_meoh_commissioning": 1,
                 "grey_meoh_decommissioning": 1,
@@ -1027,7 +1054,7 @@ _integ_grey_meoh = Integ(
     lambda: grey_meoh_commissioning()
     - grey_meoh_decommissioning()
     - grey_meoh_economic_decommissioning(),
-    lambda: meoh_initial_sector_activity(),
+    lambda: meoh_initial_sector_activity() * grey_meoh_initial_share(),
     "_integ_grey_meoh",
 )
 
@@ -1154,7 +1181,11 @@ _smooth_grey_meoh_decommissioning = Smooth(
     depends_on={"_delayfixed_grey_meoh_delayed": 1},
     other_deps={
         "_delayfixed_grey_meoh_delayed": {
-            "initial": {"meoh_initial_sector_activity": 1, "meoh_plant_lifetime": 2},
+            "initial": {
+                "meoh_initial_sector_activity": 1,
+                "grey_meoh_initial_share": 1,
+                "meoh_plant_lifetime": 2,
+            },
             "step": {"grey_meoh_commissioning": 1},
         }
     },
@@ -1166,7 +1197,9 @@ def grey_meoh_delayed():
 _delayfixed_grey_meoh_delayed = DelayFixed(
     lambda: grey_meoh_commissioning(),
     lambda: meoh_plant_lifetime(),
-    lambda: meoh_initial_sector_activity() / meoh_plant_lifetime(),
+    lambda: meoh_initial_sector_activity()
+    * grey_meoh_initial_share()
+    / meoh_plant_lifetime(),
     time_step,
     "_delayfixed_grey_meoh_delayed",
 )
@@ -1181,8 +1214,8 @@ _delayfixed_grey_meoh_delayed = DelayFixed(
         "grey_meoh_cost_difference": 2,
         "intersec_decom": 1,
         "slope_decom": 1,
-        "grey_meoh": 1,
         "meoh_plant_lifetime": 1,
+        "grey_meoh": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -1263,6 +1296,13 @@ def grey_meoh_ef():
 )
 def grey_meoh_emissions():
     return grey_meoh() * grey_meoh_ef() * 10**6
+
+
+@component.add(
+    name="Grey MeOH initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def grey_meoh_initial_share():
+    return 1
 
 
 @component.add(
@@ -1347,7 +1387,7 @@ _initial_initial_meoh_emissions = Initial(
     units="tCO2",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"initial_meoh_emissions": 1, "emissions_cap_lookup": 1, "time": 1},
+    depends_on={"initial_meoh_emissions": 1, "time": 1, "emissions_cap_lookup": 1},
 )
 def meoh_allocated_emissions():
     return initial_meoh_emissions() * emissions_cap_lookup(time())
@@ -1363,8 +1403,8 @@ def meoh_allocated_emissions():
         "green_biomeoh_cost": 1,
         "blue_meoh_sector_share": 1,
         "blue_meoh_cost": 1,
-        "convmeoh_cost": 1,
         "grey_meoh_sector_share": 1,
+        "convmeoh_cost": 1,
         "green_emeoh_cost": 1,
         "emeoh_sector_share": 1,
     },
@@ -1434,8 +1474,8 @@ def meoh_construction_time():
     depends_on={
         "meoh_forecast_demand": 1,
         "sum_meoh_decommissioning": 1,
-        "meoh_construction_time": 1,
         "meoh_backlog": 1,
+        "meoh_construction_time": 1,
         "sum_meoh_activity": 1,
         "innovators": 1,
     },
@@ -1860,8 +1900,8 @@ def support_biomeoh():
     comp_subtype="Normal",
     depends_on={
         "subsidized_emeoh_investment": 1,
-        "green_h2_subsidy": 1,
         "emeoh_h2_subsidy": 1,
+        "green_h2_subsidy": 1,
     },
 )
 def support_emeoh():

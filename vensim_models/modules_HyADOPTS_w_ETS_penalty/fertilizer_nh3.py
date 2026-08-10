@@ -33,7 +33,10 @@ def blue_fertilizer_emissions():
     depends_on={"_integ_blue_nh3": 1},
     other_deps={
         "_integ_blue_nh3": {
-            "initial": {},
+            "initial": {
+                "blue_nh3_initial_share": 1,
+                "fertilizer_initial_sector_activity": 1,
+            },
             "step": {"blue_nh3_commissioning": 1, "blue_nh3_decommissioning": 1},
         }
     },
@@ -44,7 +47,7 @@ def blue_nh3():
 
 _integ_blue_nh3 = Integ(
     lambda: blue_nh3_commissioning() - blue_nh3_decommissioning(),
-    lambda: 0,
+    lambda: blue_nh3_initial_share() * fertilizer_initial_sector_activity(),
     "_integ_blue_nh3",
 )
 
@@ -112,6 +115,13 @@ _integ_blue_nh3_construction = Integ(
 )
 def blue_nh3_decommissioning():
     return blue_nh3() / smr_lifetime()
+
+
+@component.add(
+    name="Blue NH3 initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def blue_nh3_initial_share():
+    return 0
 
 
 @component.add(
@@ -209,8 +219,8 @@ def blue_nh3_sector_share():
     comp_subtype="Normal",
     depends_on={
         "initial_fertilizer_emissions": 1,
-        "emissions_cap_lookup": 1,
         "time": 1,
+        "emissions_cap_lookup": 1,
     },
 )
 def fertilizer_allocated_emissions():
@@ -227,8 +237,8 @@ def fertilizer_allocated_emissions():
         "blue_nh3_cost": 1,
         "green_nh3_sector_share": 1,
         "fertilizer_nh3_cost": 1,
-        "grey_nh3_cost": 1,
         "grey_nh3_sector_share": 1,
+        "grey_nh3_cost": 1,
     },
 )
 def fertilizer_average_cost():
@@ -508,7 +518,10 @@ _hardcodedlookup_fertilizer_projected_demand = HardcodedLookups(
     depends_on={"_integ_green_nh3": 1},
     other_deps={
         "_integ_green_nh3": {
-            "initial": {},
+            "initial": {
+                "green_nh3_initial_share": 1,
+                "fertilizer_initial_sector_activity": 1,
+            },
             "step": {"green_nh3_commissioning": 1, "green_nh3_decommissioning": 1},
         }
     },
@@ -519,7 +532,7 @@ def green_nh3():
 
 _integ_green_nh3 = Integ(
     lambda: green_nh3_commissioning() - green_nh3_decommissioning(),
-    lambda: 0,
+    lambda: green_nh3_initial_share() * fertilizer_initial_sector_activity(),
     "_integ_green_nh3",
 )
 
@@ -659,11 +672,11 @@ _delayfixed_green_nh3_decommissioning_subsidy_level = DelayFixed(
     depends_on={"_smooth_green_nh3_desired_investment": 1},
     other_deps={
         "_smooth_green_nh3_desired_investment": {
-            "initial": {"green_nh3_level": 2, "blue_nh3_level": 1, "grey_nh3_level": 1},
+            "initial": {"green_nh3_level": 2, "grey_nh3_level": 1, "blue_nh3_level": 1},
             "step": {
                 "green_nh3_level": 2,
-                "blue_nh3_level": 1,
                 "grey_nh3_level": 1,
+                "blue_nh3_level": 1,
                 "hba_stabilizer": 1,
             },
         }
@@ -702,6 +715,13 @@ def green_nh3_hba_volume():
         / nh3_h2_usage()
         * green_nh3_bid_share()
     )
+
+
+@component.add(
+    name="Green NH3 initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def green_nh3_initial_share():
+    return 0
 
 
 @component.add(
@@ -762,8 +782,8 @@ def green_nh3_investment():
     depends_on={
         "fertilizer_h2_subsidy": 1,
         "green_nh3_bid_share": 1,
-        "green_nh3_level": 1,
         "nh3_equalizer": 1,
+        "green_nh3_level": 1,
     },
 )
 def green_nh3_investment_share():
@@ -856,7 +876,10 @@ def grey_fertilizer_emissions():
     depends_on={"_integ_grey_nh3": 1},
     other_deps={
         "_integ_grey_nh3": {
-            "initial": {"fertilizer_initial_sector_activity": 1},
+            "initial": {
+                "fertilizer_initial_sector_activity": 1,
+                "grey_nh3_initial_share": 1,
+            },
             "step": {
                 "grey_nh3_commissioning": 1,
                 "grey_nh3_decommissioning": 1,
@@ -873,7 +896,7 @@ _integ_grey_nh3 = Integ(
     lambda: grey_nh3_commissioning()
     - grey_nh3_decommissioning()
     - grey_nh3_economic_decommissioning(),
-    lambda: fertilizer_initial_sector_activity(),
+    lambda: fertilizer_initial_sector_activity() * grey_nh3_initial_share(),
     "_integ_grey_nh3",
 )
 
@@ -987,7 +1010,11 @@ _smooth_grey_nh3_decommissioning = Smooth(
     depends_on={"_delayfixed_grey_nh3_delayed": 1},
     other_deps={
         "_delayfixed_grey_nh3_delayed": {
-            "initial": {"fertilizer_initial_sector_activity": 1, "smr_lifetime": 2},
+            "initial": {
+                "fertilizer_initial_sector_activity": 1,
+                "grey_nh3_initial_share": 1,
+                "smr_lifetime": 2,
+            },
             "step": {"grey_nh3_commissioning": 1},
         }
     },
@@ -999,7 +1026,9 @@ def grey_nh3_delayed():
 _delayfixed_grey_nh3_delayed = DelayFixed(
     lambda: grey_nh3_commissioning(),
     lambda: smr_lifetime(),
-    lambda: fertilizer_initial_sector_activity() / smr_lifetime(),
+    lambda: fertilizer_initial_sector_activity()
+    * grey_nh3_initial_share()
+    / smr_lifetime(),
     time_step,
     "_delayfixed_grey_nh3_delayed",
 )
@@ -1014,8 +1043,8 @@ _delayfixed_grey_nh3_delayed = DelayFixed(
         "grey_nh3_cost_difference": 2,
         "smr_lifetime": 1,
         "intersec_decom": 1,
-        "slope_decom": 1,
         "grey_nh3": 1,
+        "slope_decom": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -1067,6 +1096,13 @@ _delayn_grey_nh3_economic_decommissioning_delayed = DelayN(
     time_step,
     "_delayn_grey_nh3_economic_decommissioning_delayed",
 )
+
+
+@component.add(
+    name="Grey NH3 initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def grey_nh3_initial_share():
+    return 1
 
 
 @component.add(
@@ -1155,9 +1191,9 @@ _initial_initial_fertilizer_emissions = Initial(
     comp_subtype="Normal",
     depends_on={
         "fertilizer_h2_subsidy": 1,
+        "green_nh3_bid_share": 1,
         "blue_nh3_level": 2,
         "grey_nh3_level": 2,
-        "green_nh3_bid_share": 1,
         "green_nh3_level": 1,
     },
 )
@@ -1309,8 +1345,8 @@ def sum_fertilizer_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "subsidized_green_nh3_investment": 1,
-        "green_h2_subsidy": 1,
         "fertilizer_h2_subsidy": 1,
+        "green_h2_subsidy": 1,
     },
 )
 def support_green_nh3():

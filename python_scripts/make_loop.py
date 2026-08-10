@@ -85,11 +85,11 @@ def make_loop(gdx_file = 'MainResults_Ex1.gdx',
                                                         model_years=model_years,
                                                         sub_path=path
                                                         )
-    sd_write.write_hydrogen_production(model_results=new_model_results,
-                                                        distribution_keys=distribution_key,
-                                                        model_years=model_years,
-                                                        sub_path=path
-                                                        )
+    # sd_write.write_hydrogen_production(model_results=new_model_results,
+    #                                                     distribution_keys=distribution_key,
+    #                                                     model_years=model_years,
+    #                                                     sub_path=path
+    #                                                     )
     return new_model_results, new_model
 
 if __name__ == "__main__":

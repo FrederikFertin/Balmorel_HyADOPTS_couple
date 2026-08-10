@@ -20,8 +20,8 @@ def aec_af():
     comp_subtype="Normal",
     depends_on={
         "electrolysis_experience": 3,
-        "one_gw_aec_capex": 2,
         "learning_rate": 1,
+        "one_gw_aec_capex": 2,
         "initial_gw_aec_capex": 2,
     },
 )
@@ -122,8 +122,8 @@ def aec_opex():
         "grey_h2_cost": 1,
         "grey_h2_cost_wo_co2": 1,
         "smr_emission_factor": 2,
-        "cc_capture_rate": 2,
         "ccs_cost": 1,
+        "cc_capture_rate": 2,
     },
 )
 def blue_h2_co2_wtp():
@@ -458,8 +458,8 @@ def grey_h2_co2_wtp():
     comp_subtype="Normal",
     depends_on={
         "refinery_excess_activity": 1,
-        "grey_h2_ef": 2,
         "carbon_tax_w_penalty": 1,
+        "grey_h2_ef": 2,
         "carbon_tax": 1,
         "grey_h2_cost_wo_co2": 1,
     },
@@ -683,8 +683,8 @@ def smr_h2_fixed_costs():
     depends_on={
         "gas_price": 1,
         "smr_ng_usage": 1,
-        "smr_el_usage": 1,
         "grid_electricity_price": 1,
+        "smr_el_usage": 1,
     },
 )
 def smr_h2_variable_costs():

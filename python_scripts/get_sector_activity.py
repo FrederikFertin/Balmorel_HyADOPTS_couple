@@ -25,7 +25,7 @@ Sources:
 """
 
 END_YEAR = 2050
-OUT_DIR = os.getcwd() + "/data/Eurostat/outputs"
+OUT_DIR = os.getcwd() + "/data"
 
 def aggregate_by_category(df: pd.DataFrame, groupers: list) -> pd.DataFrame:
     """
@@ -395,7 +395,9 @@ def getIndustryActivity(end_year:int = END_YEAR):
 
 def getSectorActivity(end_year:int = END_YEAR):
     allSectors = {**getIndustryActivity(end_year), **getTransportActivity(end_year)}
-    activity_projections = {list(v.keys())[0]: v[list(v.keys())[0]] for k,v in allSectors.items() if v is not None}
+    activity_projections = {list(v.keys())[0]:
+                            pd.Series(v[list(v.keys())[0]]["value"].values, index = v[list(v.keys())[0]]["time"])
+                            for k,v in allSectors.items() if v is not None}
     initial_shares = {i + " initial share": j for k,v in allSectors.items() if v is not None for i,j in v["Initial Shares"].items()}
     return activity_projections, initial_shares
 

@@ -22,7 +22,10 @@ def alternative_h2_cost():
     depends_on={"_integ_blue_refinery": 1},
     other_deps={
         "_integ_blue_refinery": {
-            "initial": {},
+            "initial": {
+                "refinery_initial_sector_activity": 1,
+                "blue_refinery_initial_share": 1,
+            },
             "step": {
                 "blue_refinery_commissioning": 1,
                 "blue_refinery_decommissioning": 1,
@@ -36,7 +39,7 @@ def blue_refinery():
 
 _integ_blue_refinery = Integ(
     lambda: blue_refinery_commissioning() - blue_refinery_decommissioning(),
-    lambda: 0,
+    lambda: refinery_initial_sector_activity() * blue_refinery_initial_share(),
     "_integ_blue_refinery",
 )
 
@@ -131,7 +134,11 @@ def blue_refinery_decommissioning():
     depends_on={"_delayfixed_blue_refinery_delayed": 1},
     other_deps={
         "_delayfixed_blue_refinery_delayed": {
-            "initial": {"smr_lifetime": 1},
+            "initial": {
+                "refinery_initial_sector_activity": 1,
+                "blue_refinery_initial_share": 1,
+                "smr_lifetime": 2,
+            },
             "step": {"blue_refinery_commissioning": 1},
         }
     },
@@ -143,7 +150,9 @@ def blue_refinery_delayed():
 _delayfixed_blue_refinery_delayed = DelayFixed(
     lambda: blue_refinery_commissioning(),
     lambda: smr_lifetime(),
-    lambda: 0,
+    lambda: refinery_initial_sector_activity()
+    * blue_refinery_initial_share()
+    / smr_lifetime(),
     time_step,
     "_delayfixed_blue_refinery_delayed",
 )
@@ -158,6 +167,13 @@ _delayfixed_blue_refinery_delayed = DelayFixed(
 )
 def blue_refinery_emissions():
     return blue_refinery() * blue_h2_ef() * 10**6
+
+
+@component.add(
+    name="Blue Refinery initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def blue_refinery_initial_share():
+    return 0
 
 
 @component.add(
@@ -255,7 +271,10 @@ def blue_refinery_sector_share():
     depends_on={"_integ_green_refinery": 1},
     other_deps={
         "_integ_green_refinery": {
-            "initial": {},
+            "initial": {
+                "refinery_initial_sector_activity": 1,
+                "green_refinery_initial_share": 1,
+            },
             "step": {
                 "green_refinery_commissioning": 1,
                 "green_refinery_decommissioning": 1,
@@ -269,7 +288,7 @@ def green_refinery():
 
 _integ_green_refinery = Integ(
     lambda: green_refinery_commissioning() - green_refinery_decommissioning(),
-    lambda: 0,
+    lambda: refinery_initial_sector_activity() * green_refinery_initial_share(),
     "_integ_green_refinery",
 )
 
@@ -417,7 +436,11 @@ _delayfixed_green_refinery_decommissioning_subsidy_level = DelayFixed(
     depends_on={"_delayfixed_green_refinery_delayed": 1},
     other_deps={
         "_delayfixed_green_refinery_delayed": {
-            "initial": {"aec_lifetime": 1},
+            "initial": {
+                "refinery_initial_sector_activity": 1,
+                "green_refinery_initial_share": 1,
+                "aec_lifetime": 2,
+            },
             "step": {"green_refinery_commissioning": 1},
         }
     },
@@ -429,7 +452,9 @@ def green_refinery_delayed():
 _delayfixed_green_refinery_delayed = DelayFixed(
     lambda: green_refinery_commissioning(),
     lambda: aec_lifetime(),
-    lambda: 0,
+    lambda: refinery_initial_sector_activity()
+    * green_refinery_initial_share()
+    / aec_lifetime(),
     time_step,
     "_delayfixed_green_refinery_delayed",
 )
@@ -444,13 +469,13 @@ _delayfixed_green_refinery_delayed = DelayFixed(
         "_smooth_green_refinery_desired_investment": {
             "initial": {
                 "green_refinery_level": 2,
-                "grey_refinery_level": 1,
                 "blue_refinery_level": 1,
+                "grey_refinery_level": 1,
             },
             "step": {
                 "green_refinery_level": 2,
-                "grey_refinery_level": 1,
                 "blue_refinery_level": 1,
+                "grey_refinery_level": 1,
                 "hba_stabilizer": 1,
             },
         }
@@ -480,6 +505,13 @@ _smooth_green_refinery_desired_investment = Smooth(
 )
 def green_refinery_hba_volume():
     return refinery_continuous_investment() * 10**6 * green_refinery_bid_share()
+
+
+@component.add(
+    name="Green Refinery initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def green_refinery_initial_share():
+    return 0
 
 
 @component.add(
@@ -632,7 +664,10 @@ def grey_h2_cost_difference():
     depends_on={"_integ_grey_refinery": 1},
     other_deps={
         "_integ_grey_refinery": {
-            "initial": {"refinery_initial_sector_activity": 1},
+            "initial": {
+                "refinery_initial_sector_activity": 1,
+                "grey_refinery_initial_share": 1,
+            },
             "step": {
                 "grey_refinery_commissioning": 1,
                 "grey_refinery_decommissioning": 1,
@@ -649,7 +684,7 @@ _integ_grey_refinery = Integ(
     lambda: grey_refinery_commissioning()
     - grey_refinery_decommissioning()
     - grey_refinery_economic_decommissioning(),
-    lambda: refinery_initial_sector_activity(),
+    lambda: refinery_initial_sector_activity() * grey_refinery_initial_share(),
     "_integ_grey_refinery",
 )
 
@@ -764,7 +799,11 @@ _smooth_grey_refinery_decommissioning = Smooth(
     depends_on={"_delayfixed_grey_refinery_delayed": 1},
     other_deps={
         "_delayfixed_grey_refinery_delayed": {
-            "initial": {"refinery_initial_sector_activity": 1, "smr_lifetime": 2},
+            "initial": {
+                "refinery_initial_sector_activity": 1,
+                "grey_refinery_initial_share": 1,
+                "smr_lifetime": 2,
+            },
             "step": {"grey_refinery_commissioning": 1},
         }
     },
@@ -776,7 +815,9 @@ def grey_refinery_delayed():
 _delayfixed_grey_refinery_delayed = DelayFixed(
     lambda: grey_refinery_commissioning(),
     lambda: smr_lifetime(),
-    lambda: refinery_initial_sector_activity() / smr_lifetime(),
+    lambda: refinery_initial_sector_activity()
+    * grey_refinery_initial_share()
+    / smr_lifetime(),
     time_step,
     "_delayfixed_grey_refinery_delayed",
 )
@@ -790,8 +831,8 @@ _delayfixed_grey_refinery_delayed = DelayFixed(
     depends_on={
         "grey_h2_cost_difference": 2,
         "smr_lifetime": 1,
-        "grey_refinery": 1,
         "intersec_decom": 1,
+        "grey_refinery": 1,
         "slope_decom": 1,
         "economic_decommissioning": 1,
     },
@@ -855,6 +896,13 @@ _delayn_grey_refinery_economic_decommissioning_delayed = DelayN(
 )
 def grey_refinery_emissions():
     return grey_refinery() * grey_h2_ef() * 10**6
+
+
+@component.add(
+    name="Grey Refinery initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def grey_refinery_initial_share():
+    return 1
 
 
 @component.add(
@@ -943,7 +991,7 @@ _initial_initial_refinery_emissions = Initial(
     units="tCO2",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"initial_refinery_emissions": 1, "emissions_cap_lookup": 1, "time": 1},
+    depends_on={"initial_refinery_emissions": 1, "time": 1, "emissions_cap_lookup": 1},
 )
 def refinery_allocated_emissions():
     return initial_refinery_emissions() * emissions_cap_lookup(time())
@@ -1090,9 +1138,9 @@ def refinery_emissions():
     comp_subtype="Normal",
     depends_on={
         "refinery_h2_subsidy": 1,
+        "blue_refinery_level": 2,
         "green_refinery_bid_share": 1,
         "grey_refinery_level": 2,
-        "blue_refinery_level": 2,
         "green_refinery_level": 1,
     },
 )
@@ -1463,8 +1511,8 @@ def sum_refinery_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "subsidized_green_refinery_investment": 1,
-        "refinery_h2_subsidy": 1,
         "green_h2_subsidy": 1,
+        "refinery_h2_subsidy": 1,
     },
 )
 def support_green_refinery():

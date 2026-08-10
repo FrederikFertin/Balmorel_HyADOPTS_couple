@@ -48,8 +48,8 @@ def biokero_h2_cost():
         "domestic_aviation_subsidy_ytd": 1,
         "international_aviation_subsidy_ytd": 1,
         "biokero_h2_subsidy_limit": 1,
-        "time": 1,
         "biokero_h2_subsidy_length": 1,
+        "time": 1,
         "biokero_h2_subsidy_size": 1,
     },
 )
@@ -163,8 +163,8 @@ def biomeoh_h2_cost():
     depends_on={
         "meoh_subsidy_ytd": 1,
         "biomeoh_h2_subsidy_limit": 1,
-        "time": 1,
         "biomeoh_h2_subsidy_length": 1,
+        "time": 1,
         "biomeoh_h2_subsidy_size": 1,
     },
 )
@@ -277,9 +277,9 @@ def bionaphtha_h2_cost():
     depends_on={
         "naphtha_subsidy_ytd": 1,
         "bionaphtha_h2_subsidy_limit": 1,
+        "time": 1,
         "bionaphtha_h2_subsidy_length": 1,
         "bionaphtha_h2_subsidy_size": 1,
-        "time": 1,
     },
 )
 def bionaphtha_h2_subsidy():
@@ -896,8 +896,8 @@ def hd_fcev_h2_cost():
     depends_on={
         "heavy_duty_subsidy_ytd": 1,
         "hd_fcev_h2_subsidy_limit": 1,
-        "time": 1,
         "hd_fcev_h2_subsidy_length": 1,
+        "time": 1,
         "hd_fcev_h2_subsidy_size": 1,
     },
 )
@@ -1032,9 +1032,9 @@ def ld_fcev_h2_cost():
     depends_on={
         "light_duty_subsidy_ytd": 1,
         "ld_fcev_h2_subsidy_limit": 1,
-        "ld_fcev_h2_subsidy_size": 1,
-        "ld_fcev_h2_subsidy_length": 1,
         "time": 1,
+        "ld_fcev_h2_subsidy_length": 1,
+        "ld_fcev_h2_subsidy_size": 1,
     },
 )
 def ld_fcev_h2_subsidy():
@@ -1260,9 +1260,9 @@ def meoh_is_h2_cost():
     depends_on={
         "shipping_meoh_subsidy_ytd": 1,
         "meoh_is_h2_subsidy_limit": 1,
+        "time": 1,
         "meoh_is_h2_subsidy_size": 1,
         "meoh_is_h2_subsidy_length": 1,
-        "time": 1,
     },
 )
 def meoh_is_h2_subsidy():
@@ -1504,8 +1504,8 @@ def nm_h2_gj_cost():
         "high_temperature_subsidy_ytd": 1,
         "nm_h2_subsidy_limit": 1,
         "time": 1,
-        "nm_h2_subsidy_length": 1,
         "nm_h2_subsidy_size": 1,
+        "nm_h2_subsidy_length": 1,
     },
 )
 def nm_h2_subsidy():
@@ -1624,9 +1624,9 @@ def refinery_h2_cost():
     depends_on={
         "refinery_subsidy_ytd": 1,
         "refinery_h2_subsidy_limit": 1,
-        "refinery_h2_subsidy_size": 1,
         "time": 1,
         "refinery_h2_subsidy_length": 1,
+        "refinery_h2_subsidy_size": 1,
     },
 )
 def refinery_h2_subsidy():

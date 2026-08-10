@@ -22,7 +22,7 @@ def alternative_steel_cost():
     depends_on={"_integ_bf_bof": 1},
     other_deps={
         "_integ_bf_bof": {
-            "initial": {"steel_initial_sector_activity": 1},
+            "initial": {"steel_initial_sector_activity": 1, "bf_bof_initial_share": 1},
             "step": {
                 "bf_bof_commissioning": 1,
                 "bf_bof_decommissioning": 1,
@@ -39,7 +39,7 @@ _integ_bf_bof = Integ(
     lambda: bf_bof_commissioning()
     - bf_bof_decommissioning()
     - bf_bof_economic_decommissioning(),
-    lambda: steel_initial_sector_activity(),
+    lambda: steel_initial_sector_activity() * bf_bof_initial_share(),
     "_integ_bf_bof",
 )
 
@@ -52,7 +52,10 @@ _integ_bf_bof = Integ(
     depends_on={"_integ_bf_bof_ccs": 1},
     other_deps={
         "_integ_bf_bof_ccs": {
-            "initial": {},
+            "initial": {
+                "steel_initial_sector_activity": 1,
+                "bf_bof_ccs_initial_share": 1,
+            },
             "step": {"bf_bof_ccs_commissioning": 1, "bf_bof_ccs_decommissioning": 1},
         }
     },
@@ -63,7 +66,7 @@ def bf_bof_ccs():
 
 _integ_bf_bof_ccs = Integ(
     lambda: bf_bof_ccs_commissioning() - bf_bof_ccs_decommissioning(),
-    lambda: 0,
+    lambda: steel_initial_sector_activity() * bf_bof_ccs_initial_share(),
     "_integ_bf_bof_ccs",
 )
 
@@ -86,8 +89,8 @@ def bf_bof_ccs_commissioning():
     depends_on={
         "ngdri_cost": 1,
         "bf_bof_ccs_cost": 3,
-        "bf_bof_cost": 1,
         "h2dri_cost": 1,
+        "bf_bof_cost": 1,
     },
 )
 def bf_bof_ccs_competitiveness():
@@ -152,8 +155,8 @@ def bf_bof_ccs_decommissioning():
     depends_on={
         "el_to_steel_bf_coal": 1,
         "electricity_emission_factor": 1,
-        "bf_coal_emission_factor": 1,
         "cc_capture_rate": 1,
+        "bf_coal_emission_factor": 1,
     },
 )
 def bf_bof_ccs_ef():
@@ -172,6 +175,13 @@ def bf_bof_ccs_ef():
 )
 def bf_bof_ccs_emissions():
     return bf_bof_ccs() * bf_bof_ccs_ef() * 10**6
+
+
+@component.add(
+    name="BF BOF CCS initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def bf_bof_ccs_initial_share():
+    return 0
 
 
 @component.add(
@@ -352,7 +362,11 @@ _smooth_bf_bof_decommissioning = Smooth(
     depends_on={"_delayfixed_bf_bof_delayed": 1},
     other_deps={
         "_delayfixed_bf_bof_delayed": {
-            "initial": {"steel_initial_sector_activity": 1, "foundry_lifetime": 2},
+            "initial": {
+                "steel_initial_sector_activity": 1,
+                "bf_bof_initial_share": 1,
+                "foundry_lifetime": 2,
+            },
             "step": {"bf_bof_commissioning": 1},
         }
     },
@@ -364,7 +378,9 @@ def bf_bof_delayed():
 _delayfixed_bf_bof_delayed = DelayFixed(
     lambda: bf_bof_commissioning(),
     lambda: foundry_lifetime(),
-    lambda: steel_initial_sector_activity() / foundry_lifetime(),
+    lambda: steel_initial_sector_activity()
+    * bf_bof_initial_share()
+    / foundry_lifetime(),
     time_step,
     "_delayfixed_bf_bof_delayed",
 )
@@ -378,9 +394,9 @@ _delayfixed_bf_bof_delayed = DelayFixed(
     depends_on={
         "bf_bof_cost_difference": 2,
         "intersec_decom": 1,
-        "slope_decom": 1,
-        "bf_bof": 1,
         "foundry_lifetime": 1,
+        "bf_bof": 1,
+        "slope_decom": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -461,6 +477,11 @@ def bf_bof_ef():
 )
 def bf_bof_emissions():
     return bf_bof() * bf_bof_ef() * 10**6
+
+
+@component.add(name="BF BOF initial share", comp_type="Constant", comp_subtype="Normal")
+def bf_bof_initial_share():
+    return 1
 
 
 @component.add(
@@ -574,7 +595,10 @@ def h2_to_steel():
     depends_on={"_integ_h2dri_eaf": 1},
     other_deps={
         "_integ_h2dri_eaf": {
-            "initial": {},
+            "initial": {
+                "steel_initial_sector_activity": 1,
+                "h2dri_eaf_initial_share": 1,
+            },
             "step": {"h2dri_eaf_commissioning": 1, "h2dri_eaf_decommissioning": 1},
         }
     },
@@ -585,7 +609,7 @@ def h2dri_eaf():
 
 _integ_h2dri_eaf = Integ(
     lambda: h2dri_eaf_commissioning() - h2dri_eaf_decommissioning(),
-    lambda: 0,
+    lambda: steel_initial_sector_activity() * h2dri_eaf_initial_share(),
     "_integ_h2dri_eaf",
 )
 
@@ -735,14 +759,14 @@ _delayfixed_h2dri_eaf_decommissioning_subsidy_level = DelayFixed(
         "_smooth_h2dri_eaf_desired_investment": {
             "initial": {
                 "h2dri_eaf_level": 2,
-                "bf_bof_level": 1,
                 "bf_bof_ccs_level": 1,
+                "bf_bof_level": 1,
                 "ngdri_eaf_level": 1,
             },
             "step": {
                 "h2dri_eaf_level": 2,
-                "bf_bof_level": 1,
                 "bf_bof_ccs_level": 1,
+                "bf_bof_level": 1,
                 "ngdri_eaf_level": 1,
                 "hba_stabilizer": 1,
             },
@@ -802,6 +826,13 @@ def h2dri_eaf_hba_volume():
 
 
 @component.add(
+    name="H2DRI EAF initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def h2dri_eaf_initial_share():
+    return 0
+
+
+@component.add(
     name="H2DRI EAF inno switch",
     units="Dmnl",
     comp_type="Auxiliary",
@@ -855,8 +886,8 @@ def h2dri_eaf_investment():
     depends_on={
         "steel_h2_subsidy": 1,
         "h2dri_eaf_bid_share": 1,
-        "steel_equalizer": 1,
         "h2dri_eaf_level": 1,
+        "steel_equalizer": 1,
     },
 )
 def h2dri_eaf_investment_share():
@@ -959,7 +990,10 @@ _initial_initial_steel_emissions = Initial(
     depends_on={"_integ_ngdri_eaf": 1},
     other_deps={
         "_integ_ngdri_eaf": {
-            "initial": {},
+            "initial": {
+                "steel_initial_sector_activity": 1,
+                "ngdri_eaf_initial_share": 1,
+            },
             "step": {"ngdri_eaf_commissioning": 1, "ngdri_eaf_decommissioning": 1},
         }
     },
@@ -970,7 +1004,7 @@ def ngdri_eaf():
 
 _integ_ngdri_eaf = Integ(
     lambda: ngdri_eaf_commissioning() - ngdri_eaf_decommissioning(),
-    lambda: 0,
+    lambda: steel_initial_sector_activity() * ngdri_eaf_initial_share(),
     "_integ_ngdri_eaf",
 )
 
@@ -1073,6 +1107,13 @@ def ngdri_eaf_ef():
 )
 def ngdri_eaf_emissions():
     return ngdri_eaf() * ngdri_eaf_ef() * 10**6
+
+
+@component.add(
+    name="NGDRI EAF initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def ngdri_eaf_initial_share():
+    return 0
 
 
 @component.add(
@@ -1195,7 +1236,7 @@ def secondary_sector_growth():
     units="tCO2",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"initial_steel_emissions": 1, "emissions_cap_lookup": 1, "time": 1},
+    depends_on={"initial_steel_emissions": 1, "time": 1, "emissions_cap_lookup": 1},
 )
 def steel_allocated_emissions():
     return initial_steel_emissions() * emissions_cap_lookup(time())
@@ -1209,12 +1250,12 @@ def steel_allocated_emissions():
     depends_on={
         "bf_bof_sector_share": 1,
         "bf_bof_cost": 1,
-        "bf_bof_ccs_cost": 1,
         "bf_bof_ccs_sector_share": 1,
+        "bf_bof_ccs_cost": 1,
         "h2dri_cost": 1,
         "h2dri_eaf_sector_share": 1,
-        "ngdri_cost": 1,
         "ngdri_eaf_sector_share": 1,
+        "ngdri_cost": 1,
     },
 )
 def steel_average_cost():
@@ -1334,8 +1375,8 @@ def steel_emissions():
     comp_subtype="Normal",
     depends_on={
         "steel_h2_subsidy": 1,
-        "bf_bof_level": 2,
         "h2dri_eaf_bid_share": 1,
+        "bf_bof_level": 2,
         "bf_bof_ccs_level": 2,
         "ngdri_eaf_level": 2,
         "h2dri_eaf_level": 1,
@@ -1640,8 +1681,8 @@ def sum_steel_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "subsidized_h2dri_eaf_investment": 1,
-        "steel_h2_subsidy": 1,
         "green_h2_subsidy": 1,
+        "steel_h2_subsidy": 1,
     },
 )
 def support_h2dri_eaf():

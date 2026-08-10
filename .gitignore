@@ -220,8 +220,8 @@ __marimo__/
 # Further files to ignore can be added below
 # *.inc
 *.gdx
-*.xlsx
-*.xlsm
+# *.xlsx
+# *.xlsm
 *.pdf
 #*.csv
 vensim_models/__pycache__/*

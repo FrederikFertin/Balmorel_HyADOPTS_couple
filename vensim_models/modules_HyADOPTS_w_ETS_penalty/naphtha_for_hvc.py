@@ -22,7 +22,10 @@ def alternative_naphtha_cost():
     depends_on={"_integ_bionaphtha": 1},
     other_deps={
         "_integ_bionaphtha": {
-            "initial": {},
+            "initial": {
+                "naphtha_initial_sector_activity": 1,
+                "bionaphtha_initial_share": 1,
+            },
             "step": {"bionaphtha_commissioning": 1, "bionaphtha_decommissioning": 1},
         }
     },
@@ -33,7 +36,7 @@ def bionaphtha():
 
 _integ_bionaphtha = Integ(
     lambda: bionaphtha_commissioning() - bionaphtha_decommissioning(),
-    lambda: 0,
+    lambda: naphtha_initial_sector_activity() * bionaphtha_initial_share(),
     "_integ_bionaphtha",
 )
 
@@ -176,13 +179,13 @@ _delayfixed_bionaphtha_decommissioning_subsidy_level = DelayFixed(
         "_smooth_bionaphtha_desired_investment": {
             "initial": {
                 "bionaphtha_level": 2,
-                "synnaphtha_level": 1,
                 "fossil_naphtha_level": 1,
+                "synnaphtha_level": 1,
             },
             "step": {
                 "bionaphtha_level": 2,
-                "synnaphtha_level": 1,
                 "fossil_naphtha_level": 1,
+                "synnaphtha_level": 1,
             },
         }
     },
@@ -242,6 +245,13 @@ def bionaphtha_hba_volume():
 )
 def bionaphtha_hydrogen_demand():
     return bionaphtha() * bionaphtha_h2_usage() / 33.33 * 10**6
+
+
+@component.add(
+    name="BioNaphtha initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def bionaphtha_initial_share():
+    return 0
 
 
 @component.add(
@@ -401,7 +411,10 @@ def feedstock_switch_time():
     depends_on={"_integ_fossil_naphtha": 1},
     other_deps={
         "_integ_fossil_naphtha": {
-            "initial": {"naphtha_initial_sector_activity": 1},
+            "initial": {
+                "naphtha_initial_sector_activity": 1,
+                "fossil_naphtha_initial_share": 1,
+            },
             "step": {
                 "fossil_naphtha_commissioning": 1,
                 "fossil_naphtha_decommissioning": 1,
@@ -418,7 +431,7 @@ _integ_fossil_naphtha = Integ(
     lambda: fossil_naphtha_commissioning()
     - fossil_naphtha_decommissioning()
     - fossil_naphtha_economic_decommissioning(),
-    lambda: naphtha_initial_sector_activity(),
+    lambda: naphtha_initial_sector_activity() * fossil_naphtha_initial_share(),
     "_integ_fossil_naphtha",
 )
 
@@ -541,6 +554,7 @@ _smooth_fossil_naphtha_decommissioning = Smooth(
         "_delayfixed_fossil_naphtha_delayed": {
             "initial": {
                 "naphtha_initial_sector_activity": 1,
+                "fossil_naphtha_initial_share": 1,
                 "feedstock_lockin_period": 2,
             },
             "step": {"fossil_naphtha_commissioning": 1},
@@ -554,7 +568,9 @@ def fossil_naphtha_delayed():
 _delayfixed_fossil_naphtha_delayed = DelayFixed(
     lambda: fossil_naphtha_commissioning(),
     lambda: feedstock_lockin_period(),
-    lambda: naphtha_initial_sector_activity() / feedstock_lockin_period(),
+    lambda: naphtha_initial_sector_activity()
+    * fossil_naphtha_initial_share()
+    / feedstock_lockin_period(),
     time_step,
     "_delayfixed_fossil_naphtha_delayed",
 )
@@ -568,9 +584,9 @@ _delayfixed_fossil_naphtha_delayed = DelayFixed(
     depends_on={
         "fossil_naphtha_cost_difference": 2,
         "intersec_decom": 1,
-        "slope_decom": 1,
         "feedstock_lockin_period": 1,
         "fossil_naphtha": 1,
+        "slope_decom": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -633,6 +649,13 @@ _delayn_fossil_naphtha_economic_decommissioning_delayed = DelayN(
 )
 def fossil_naphtha_ef():
     return naphtha_lhv() * naphtha_emission_factor() * 10**6
+
+
+@component.add(
+    name="Fossil naphtha initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def fossil_naphtha_initial_share():
+    return 1
 
 
 @component.add(
@@ -727,7 +750,7 @@ def naphta_olefin_rate():
     units="tCO2",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"initial_naphtha_emissions": 1, "emissions_cap_lookup": 1, "time": 1},
+    depends_on={"initial_naphtha_emissions": 1, "time": 1, "emissions_cap_lookup": 1},
 )
 def naphtha_allocated_emissions():
     return initial_naphtha_emissions() * emissions_cap_lookup(time())
@@ -743,8 +766,8 @@ def naphtha_allocated_emissions():
         "bionaphtha_cost": 1,
         "fossil_naphtha_sector_share": 1,
         "naphtha_cost": 1,
-        "synnaphtha_cost": 1,
         "synnaphtha_sector_share": 1,
+        "synnaphtha_cost": 1,
     },
 )
 def naphtha_average_cost():
@@ -819,8 +842,8 @@ def naphtha_co2_wtp():
     depends_on={
         "naphtha_forecast_demand": 1,
         "sum_naphtha_decommissioning": 1,
-        "feedstock_switch_time": 1,
         "naphtha_backlog": 1,
+        "feedstock_switch_time": 1,
         "sum_naphtha_activity": 1,
         "innovators": 1,
     },
@@ -890,11 +913,11 @@ def naphtha_emissions():
     comp_subtype="Normal",
     depends_on={
         "bionaphtha_h2_subsidy": 1,
+        "fossil_naphtha_level": 4,
+        "synnaphtha_level": 2,
+        "synnaphtha_h2_subsidy": 2,
         "bionaphtha_bid_share": 2,
         "synnaphtha_bid_share": 2,
-        "fossil_naphtha_level": 4,
-        "synnaphtha_h2_subsidy": 2,
-        "synnaphtha_level": 2,
         "bionaphtha_level": 2,
     },
 )
@@ -1251,8 +1274,8 @@ def sum_naphtha_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "subsidized_bionaphtha_investment": 1,
-        "bionaphtha_h2_subsidy": 1,
         "green_h2_subsidy": 1,
+        "bionaphtha_h2_subsidy": 1,
     },
 )
 def support_bionaphtha():
@@ -1290,7 +1313,10 @@ def support_synnaphtha():
     depends_on={"_integ_synnaphtha": 1},
     other_deps={
         "_integ_synnaphtha": {
-            "initial": {},
+            "initial": {
+                "synnaphtha_initial_share": 1,
+                "naphtha_initial_sector_activity": 1,
+            },
             "step": {"synnaphtha_commissioning": 1, "synnaphtha_decommissioning": 1},
         }
     },
@@ -1301,7 +1327,7 @@ def synnaphtha():
 
 _integ_synnaphtha = Integ(
     lambda: synnaphtha_commissioning() - synnaphtha_decommissioning(),
-    lambda: 0,
+    lambda: synnaphtha_initial_share() * naphtha_initial_sector_activity(),
     "_integ_synnaphtha",
 )
 
@@ -1444,13 +1470,13 @@ _delayfixed_synnaphtha_decommissioning_subsidy_level = DelayFixed(
         "_smooth_synnaphtha_desired_investment": {
             "initial": {
                 "synnaphtha_level": 2,
-                "fossil_naphtha_level": 1,
                 "bionaphtha_level": 1,
+                "fossil_naphtha_level": 1,
             },
             "step": {
                 "synnaphtha_level": 2,
-                "fossil_naphtha_level": 1,
                 "bionaphtha_level": 1,
+                "fossil_naphtha_level": 1,
             },
         }
     },
@@ -1510,6 +1536,13 @@ def synnaphtha_hba_volume():
 )
 def synnaphtha_hydrogen_demand():
     return synnaphtha() * synnaphtha_h2_usage() / 33.33 * 10**6
+
+
+@component.add(
+    name="SynNaphtha initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def synnaphtha_initial_share():
+    return 0
 
 
 @component.add(
@@ -1620,8 +1653,8 @@ def synnaphtha_sector_share():
             "step": {
                 "synnaphtha_commissioning_subsidy_level": 1,
                 "subsidized_synnaphtha_commissioning": 1,
-                "subsidized_synnaphtha_decommissioning": 1,
                 "synnaphtha_decommissioning_subsidy_level": 1,
+                "subsidized_synnaphtha_decommissioning": 1,
             },
         }
     },

@@ -6,15 +6,15 @@ Translated using PySD
 from pathlib import Path
 import numpy as np
 
-from pysd.py_backend.functions import step, if_then_else, modulo, pulse, zidz
+from pysd.py_backend.functions import zidz, step, modulo, pulse, if_then_else
 from pysd.py_backend.statefuls import (
+    Initial,
+    Forecast,
     Integ,
     DelayFixed,
-    Forecast,
     DelayN,
-    Initial,
-    Smooth,
     Delay,
+    Smooth,
 )
 from pysd.py_backend.lookups import HardcodedLookups
 from pysd.py_backend.utils import load_modules, load_model_data

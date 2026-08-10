@@ -13,8 +13,8 @@ Translated using PySD version 3.14.3
         "hfo_ship_cost": 1,
         "meoh_ds_sector_share": 1,
         "meoh_ship_cost": 1,
-        "electric_ds_sector_share": 1,
         "be_ship_cost": 1,
+        "electric_ds_sector_share": 1,
         "fc_ship_cost": 1,
         "h2fc_ds_sector_share": 1,
         "yearly_hfo_consumption": 1,
@@ -148,8 +148,8 @@ _integ_ds_backlog = Integ(
     depends_on={
         "ds_forecast_demand": 1,
         "sum_ds_decommissioning": 1,
-        "ship_construction_time": 1,
         "ds_backlog": 1,
+        "ship_construction_time": 1,
         "sum_ds_activity": 1,
         "innovators": 1,
     },
@@ -174,7 +174,7 @@ def ds_continuous_investment():
     units="GWh",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"fuel_use_index": 1, "ds_projected_demand": 1, "time": 1},
+    depends_on={"fuel_use_index": 1, "time": 1, "ds_projected_demand": 1},
 )
 def ds_current_demand():
     return fuel_use_index() * ds_projected_demand(time())
@@ -198,12 +198,12 @@ def ds_effective_cost():
     comp_subtype="Normal",
     depends_on={
         "meoh_ds_h2_subsidy": 1,
-        "h2fc_ds_level": 2,
-        "meoh_ds_bid_share": 2,
-        "h2fc_ds_bid_share": 2,
         "h2fc_ds_h2_subsidy": 2,
-        "hfo_ds_level": 4,
         "electric_ds_level": 4,
+        "h2fc_ds_bid_share": 2,
+        "hfo_ds_level": 4,
+        "meoh_ds_bid_share": 2,
+        "h2fc_ds_level": 2,
         "meoh_ds_level": 2,
     },
 )
@@ -500,7 +500,10 @@ _hardcodedlookup_ds_projected_demand = HardcodedLookups(
     depends_on={"_integ_electric_ds": 1},
     other_deps={
         "_integ_electric_ds": {
-            "initial": {},
+            "initial": {
+                "ds_initial_sector_activity": 1,
+                "electric_ds_initial_share": 1,
+            },
             "step": {"electric_ds_commissioning": 1, "electric_ds_decommissioning": 1},
         }
     },
@@ -511,7 +514,7 @@ def electric_ds():
 
 _integ_electric_ds = Integ(
     lambda: electric_ds_commissioning() - electric_ds_decommissioning(),
-    lambda: 0,
+    lambda: ds_initial_sector_activity() * electric_ds_initial_share(),
     "_integ_electric_ds",
 )
 
@@ -591,6 +594,13 @@ _integ_electric_ds_construction = Integ(
 )
 def electric_ds_decommissioning():
     return electric_ds() / ship_lifetime()
+
+
+@component.add(
+    name="Electric DS initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def electric_ds_initial_share():
+    return 0
 
 
 @component.add(
@@ -711,7 +721,7 @@ def fc_ship_h2_wtp():
     depends_on={"_integ_h2fc_ds": 1},
     other_deps={
         "_integ_h2fc_ds": {
-            "initial": {},
+            "initial": {"ds_initial_sector_activity": 1, "h2fc_ds_initial_share": 1},
             "step": {"h2fc_ds_commissioning": 1, "h2fc_ds_decommissioning": 1},
         }
     },
@@ -722,7 +732,7 @@ def h2fc_ds():
 
 _integ_h2fc_ds = Integ(
     lambda: h2fc_ds_commissioning() - h2fc_ds_decommissioning(),
-    lambda: 0,
+    lambda: ds_initial_sector_activity() * h2fc_ds_initial_share(),
     "_integ_h2fc_ds",
 )
 
@@ -874,14 +884,14 @@ _delayfixed_h2fc_ds_decommissioning_subsidy_level = DelayFixed(
             "initial": {
                 "h2fc_ds_level": 2,
                 "hfo_ds_level": 1,
-                "electric_ds_level": 1,
                 "meoh_ds_level": 1,
+                "electric_ds_level": 1,
             },
             "step": {
                 "h2fc_ds_level": 2,
                 "hfo_ds_level": 1,
-                "electric_ds_level": 1,
                 "meoh_ds_level": 1,
+                "electric_ds_level": 1,
             },
         }
     },
@@ -923,6 +933,13 @@ def h2fc_ds_hba_volume():
         / h2_lhv()
         * h2fc_ds_bid_share()
     )
+
+
+@component.add(
+    name="H2FC DS initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def h2fc_ds_initial_share():
+    return 0
 
 
 @component.add(
@@ -979,8 +996,8 @@ def h2fc_ds_investment():
     depends_on={
         "h2fc_ds_h2_subsidy": 1,
         "h2fc_ds_bid_share": 1,
-        "ds_equalizer": 1,
         "h2fc_ds_level": 1,
+        "ds_equalizer": 1,
     },
 )
 def h2fc_ds_investment_share():
@@ -1029,8 +1046,8 @@ def h2fc_ds_sector_share():
             "step": {
                 "h2fc_ds_commissioning_subsidy_level": 1,
                 "subsidized_h2fc_ds_commissioning": 1,
-                "h2fc_ds_decommissioning_subsidy_level": 1,
                 "subsidized_h2fc_ds_decommissioning": 1,
+                "h2fc_ds_decommissioning_subsidy_level": 1,
             },
         }
     },
@@ -1055,7 +1072,7 @@ _integ_h2fc_ds_subsidy_cost = Integ(
     depends_on={"_integ_hfo_ds": 1},
     other_deps={
         "_integ_hfo_ds": {
-            "initial": {"ds_initial_sector_activity": 1},
+            "initial": {"ds_initial_sector_activity": 1, "hfo_ds_initial_share": 1},
             "step": {
                 "hfo_ds_commissioning": 1,
                 "hfo_ds_decommissioning": 1,
@@ -1072,7 +1089,7 @@ _integ_hfo_ds = Integ(
     lambda: hfo_ds_commissioning()
     - hfo_ds_decommissioning()
     - hfo_ds_economic_decommissioning(),
-    lambda: ds_initial_sector_activity(),
+    lambda: ds_initial_sector_activity() * hfo_ds_initial_share(),
     "_integ_hfo_ds",
 )
 
@@ -1096,8 +1113,8 @@ def hfo_ds_commissioning():
     depends_on={
         "fc_ship_cost": 1,
         "hfo_ship_cost": 3,
-        "meoh_ship_cost": 1,
         "be_ship_cost": 1,
+        "meoh_ship_cost": 1,
     },
 )
 def hfo_ds_competitiveness():
@@ -1194,7 +1211,11 @@ _smooth_hfo_ds_decommissioning = Smooth(
     depends_on={"_delayfixed_hfo_ds_delayed": 1},
     other_deps={
         "_delayfixed_hfo_ds_delayed": {
-            "initial": {"ds_initial_sector_activity": 1, "ship_lifetime": 2},
+            "initial": {
+                "ds_initial_sector_activity": 1,
+                "hfo_ds_initial_share": 1,
+                "ship_lifetime": 2,
+            },
             "step": {"hfo_ds_commissioning": 1},
         }
     },
@@ -1206,7 +1227,7 @@ def hfo_ds_delayed():
 _delayfixed_hfo_ds_delayed = DelayFixed(
     lambda: hfo_ds_commissioning(),
     lambda: ship_lifetime(),
-    lambda: ds_initial_sector_activity() / ship_lifetime(),
+    lambda: ds_initial_sector_activity() * hfo_ds_initial_share() / ship_lifetime(),
     time_step,
     "_delayfixed_hfo_ds_delayed",
 )
@@ -1220,9 +1241,9 @@ _delayfixed_hfo_ds_delayed = DelayFixed(
     depends_on={
         "hfo_ds_cost_difference": 2,
         "intersec_decom": 1,
-        "ship_lifetime": 1,
         "hfo_ds": 1,
         "slope_decom": 1,
+        "ship_lifetime": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -1274,6 +1295,11 @@ _delayn_hfo_ds_economic_decommissioning_delayed = DelayN(
     time_step,
     "_delayn_hfo_ds_economic_decommissioning_delayed",
 )
+
+
+@component.add(name="HFO DS initial share", comp_type="Constant", comp_subtype="Normal")
+def hfo_ds_initial_share():
+    return 1
 
 
 @component.add(
@@ -1361,7 +1387,7 @@ _initial_initial_ds_emissions = Initial(
     depends_on={"_integ_meoh_ds": 1},
     other_deps={
         "_integ_meoh_ds": {
-            "initial": {},
+            "initial": {"ds_initial_sector_activity": 1, "meoh_ds_initial_share": 1},
             "step": {"meoh_ds_commissioning": 1, "meoh_ds_decommissioning": 1},
         }
     },
@@ -1372,7 +1398,7 @@ def meoh_ds():
 
 _integ_meoh_ds = Integ(
     lambda: meoh_ds_commissioning() - meoh_ds_decommissioning(),
-    lambda: 0,
+    lambda: ds_initial_sector_activity() * meoh_ds_initial_share(),
     "_integ_meoh_ds",
 )
 
@@ -1575,6 +1601,13 @@ def meoh_ds_hba_volume():
 
 
 @component.add(
+    name="MeOH DS initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def meoh_ds_initial_share():
+    return 0
+
+
+@component.add(
     name="MeOH DS inno switch",
     units="Dmnl",
     comp_type="Auxiliary",
@@ -1628,8 +1661,8 @@ def meoh_ds_investment():
     depends_on={
         "meoh_ds_h2_subsidy": 1,
         "meoh_ds_bid_share": 1,
-        "ds_equalizer": 1,
         "meoh_ds_level": 1,
+        "ds_equalizer": 1,
     },
 )
 def meoh_ds_investment_share():
@@ -1975,8 +2008,8 @@ def support_h2fc_ds():
     comp_subtype="Normal",
     depends_on={
         "subsidized_meoh_ds_investment": 1,
-        "meoh_ds_h2_subsidy": 1,
         "green_h2_subsidy": 1,
+        "meoh_ds_h2_subsidy": 1,
     },
 )
 def support_meoh_ds():
