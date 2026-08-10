@@ -219,7 +219,7 @@ __marimo__/
 
 # Further files to ignore can be added below
 # *.inc
-*.gdx
+# *.gdx
 # *.xlsx
 # *.xlsm
 *.pdf
