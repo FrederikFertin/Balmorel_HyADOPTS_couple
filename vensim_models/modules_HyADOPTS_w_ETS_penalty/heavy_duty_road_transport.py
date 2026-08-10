@@ -37,8 +37,8 @@ def hd_allocated_emissions():
         "hd_fcev_sector_share": 1,
         "hd_ice_lco": 1,
         "hd_fossil_sector_share": 1,
-        "diesel_lhv": 1,
         "hd_ice_energy_usage": 1,
+        "diesel_lhv": 1,
     },
 )
 def hd_average_cost():
@@ -636,8 +636,8 @@ def hd_fcev_investment():
     depends_on={
         "hd_fcev_h2_subsidy": 1,
         "hd_fcev_bid_share": 1,
-        "hd_equalizer": 1,
         "hd_fcev_level": 1,
+        "hd_equalizer": 1,
     },
 )
 def hd_fcev_investment_share():
@@ -685,8 +685,8 @@ def hd_fcev_sector_share():
             "step": {
                 "hd_fcev_commissioning_subsidy_level": 1,
                 "subsidized_hd_fcev_commissioning": 1,
-                "hd_fcev_decommissioning_subsidy_level": 1,
                 "subsidized_hd_fcev_decommissioning": 1,
+                "hd_fcev_decommissioning_subsidy_level": 1,
             },
         }
     },
@@ -1016,9 +1016,9 @@ def hd_fossil_investment_share():
     comp_subtype="Normal",
     depends_on={
         "hard_regulation": 1,
+        "slope": 2,
         "hd_fossil_competitiveness": 2,
         "hd_fossil_sector_share": 2,
-        "slope": 2,
         "time": 2,
         "hd_zero_emission_level": 1,
         "hd_emissions_cap_lookup": 2,

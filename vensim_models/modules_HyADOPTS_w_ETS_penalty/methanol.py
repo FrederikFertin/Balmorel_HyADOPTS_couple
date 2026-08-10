@@ -8,7 +8,7 @@ Translated using PySD version 3.14.3
     units="€/GJ",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"blue_meoh_cost": 1, "green_biomeoh_cost": 1, "green_emeoh_cost": 1},
+    depends_on={"blue_meoh_cost": 1, "green_emeoh_cost": 1, "green_biomeoh_cost": 1},
 )
 def alternative_meoh_cost():
     return float(
@@ -189,15 +189,15 @@ _delayfixed_biomeoh_decommissioning_subsidy_level = DelayFixed(
         "_smooth_biomeoh_desired_investment": {
             "initial": {
                 "biomeoh_level": 2,
+                "grey_meoh_level": 1,
                 "blue_meoh_level": 1,
                 "emeoh_level": 1,
-                "grey_meoh_level": 1,
             },
             "step": {
                 "biomeoh_level": 2,
+                "grey_meoh_level": 1,
                 "blue_meoh_level": 1,
                 "emeoh_level": 1,
-                "grey_meoh_level": 1,
             },
         }
     },
@@ -309,8 +309,8 @@ def biomeoh_investment():
     depends_on={
         "biomeoh_h2_subsidy": 1,
         "biomeoh_bid_share": 1,
-        "biomeoh_level": 1,
         "equalizer_meoh": 1,
+        "biomeoh_level": 1,
     },
 )
 def biomeoh_investment_share():
@@ -360,8 +360,8 @@ def biomeoh_sector_share():
             "step": {
                 "biomeoh_commissioning_subsidy_level": 1,
                 "subsidized_biomeoh_commissioning": 1,
-                "subsidized_biomeoh_decommissioning": 1,
                 "biomeoh_decommissioning_subsidy_level": 1,
+                "subsidized_biomeoh_decommissioning": 1,
             },
         }
     },
@@ -777,15 +777,15 @@ _delayfixed_emeoh_decommissioning_subsidy_level = DelayFixed(
         "_smooth_emeoh_desired_investment": {
             "initial": {
                 "emeoh_level": 2,
+                "grey_meoh_level": 1,
                 "blue_meoh_level": 1,
                 "biomeoh_level": 1,
-                "grey_meoh_level": 1,
             },
             "step": {
                 "emeoh_level": 2,
+                "grey_meoh_level": 1,
                 "blue_meoh_level": 1,
                 "biomeoh_level": 1,
-                "grey_meoh_level": 1,
             },
         }
     },
@@ -942,8 +942,8 @@ def emeoh_sector_share():
             "step": {
                 "emeoh_commissioning_subsidy_level": 1,
                 "subsidized_emeoh_commissioning": 1,
-                "emeoh_decommissioning_subsidy_level": 1,
                 "subsidized_emeoh_decommissioning": 1,
+                "emeoh_decommissioning_subsidy_level": 1,
             },
         }
     },
@@ -966,12 +966,12 @@ _integ_emeoh_subsidy_cost = Integ(
     comp_subtype="Normal",
     depends_on={
         "biomeoh_h2_subsidy": 1,
+        "emeoh_bid_share": 2,
+        "biomeoh_bid_share": 2,
+        "emeoh_h2_subsidy": 2,
+        "emeoh_level": 2,
         "grey_meoh_level": 4,
         "blue_meoh_level": 4,
-        "emeoh_h2_subsidy": 2,
-        "biomeoh_bid_share": 2,
-        "emeoh_bid_share": 2,
-        "emeoh_level": 2,
         "biomeoh_level": 2,
     },
 )
@@ -1213,8 +1213,8 @@ _delayfixed_grey_meoh_delayed = DelayFixed(
     depends_on={
         "grey_meoh_cost_difference": 2,
         "intersec_decom": 1,
-        "slope_decom": 1,
         "meoh_plant_lifetime": 1,
+        "slope_decom": 1,
         "grey_meoh": 1,
         "economic_decommissioning": 1,
     },
@@ -1403,8 +1403,8 @@ def meoh_allocated_emissions():
         "green_biomeoh_cost": 1,
         "blue_meoh_sector_share": 1,
         "blue_meoh_cost": 1,
-        "grey_meoh_sector_share": 1,
         "convmeoh_cost": 1,
+        "grey_meoh_sector_share": 1,
         "green_emeoh_cost": 1,
         "emeoh_sector_share": 1,
     },
@@ -1881,8 +1881,8 @@ def sum_meoh_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "subsidized_biomeoh_investment": 1,
-        "biomeoh_h2_subsidy": 1,
         "green_h2_subsidy": 1,
+        "biomeoh_h2_subsidy": 1,
     },
 )
 def support_biomeoh():
@@ -1900,8 +1900,8 @@ def support_biomeoh():
     comp_subtype="Normal",
     depends_on={
         "subsidized_emeoh_investment": 1,
-        "emeoh_h2_subsidy": 1,
         "green_h2_subsidy": 1,
+        "emeoh_h2_subsidy": 1,
     },
 )
 def support_emeoh():

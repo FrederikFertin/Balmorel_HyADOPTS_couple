@@ -89,8 +89,8 @@ def bf_bof_ccs_commissioning():
     depends_on={
         "ngdri_cost": 1,
         "bf_bof_ccs_cost": 3,
-        "h2dri_cost": 1,
         "bf_bof_cost": 1,
+        "h2dri_cost": 1,
     },
 )
 def bf_bof_ccs_competitiveness():
@@ -395,8 +395,8 @@ _delayfixed_bf_bof_delayed = DelayFixed(
         "bf_bof_cost_difference": 2,
         "intersec_decom": 1,
         "foundry_lifetime": 1,
-        "bf_bof": 1,
         "slope_decom": 1,
+        "bf_bof": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -886,8 +886,8 @@ def h2dri_eaf_investment():
     depends_on={
         "steel_h2_subsidy": 1,
         "h2dri_eaf_bid_share": 1,
-        "h2dri_eaf_level": 1,
         "steel_equalizer": 1,
+        "h2dri_eaf_level": 1,
     },
 )
 def h2dri_eaf_investment_share():
@@ -1252,10 +1252,10 @@ def steel_allocated_emissions():
         "bf_bof_cost": 1,
         "bf_bof_ccs_sector_share": 1,
         "bf_bof_ccs_cost": 1,
-        "h2dri_cost": 1,
         "h2dri_eaf_sector_share": 1,
-        "ngdri_eaf_sector_share": 1,
+        "h2dri_cost": 1,
         "ngdri_cost": 1,
+        "ngdri_eaf_sector_share": 1,
     },
 )
 def steel_average_cost():
@@ -1302,8 +1302,8 @@ _integ_steel_backlog = Integ(
     depends_on={
         "steel_forecast_demand": 1,
         "sum_steel_decommissioning": 1,
-        "foundry_construction_time": 1,
         "steel_backlog": 1,
+        "foundry_construction_time": 1,
         "sum_steel_activity": 1,
         "innovators": 1,
     },
@@ -1376,8 +1376,8 @@ def steel_emissions():
     depends_on={
         "steel_h2_subsidy": 1,
         "h2dri_eaf_bid_share": 1,
-        "bf_bof_level": 2,
         "bf_bof_ccs_level": 2,
+        "bf_bof_level": 2,
         "ngdri_eaf_level": 2,
         "h2dri_eaf_level": 1,
     },

@@ -223,6 +223,11 @@ __marimo__/
 # *.xlsx
 # *.xlsm
 *.pdf
-#*.csv
+# *.csv
 vensim_models/__pycache__/*
+/vensim_models/modules_HyADOPTS_w_ETS_penalty/
+/vensim_models/_subscripts_HyADOPTS_w_ETS_penalty.json
+/data/ATB electricity/
+/data/Eurostat/
+/data/JRC/
 results/*

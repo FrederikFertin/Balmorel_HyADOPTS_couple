@@ -322,8 +322,8 @@ def biokero_ia_investment():
     depends_on={
         "biokero_h2_subsidy": 1,
         "biokero_ia_bid_share": 1,
-        "ia_equalizer": 1,
         "biokero_ia_level": 1,
+        "ia_equalizer": 1,
     },
 )
 def biokero_ia_investment_share():
@@ -492,11 +492,11 @@ def ia_effective_cost():
     comp_subtype="Normal",
     depends_on={
         "biokero_h2_subsidy": 1,
-        "synkero_h2_subsidy": 2,
         "synkero_ia_bid_share": 2,
-        "jetfuel_ia_level": 4,
-        "synkero_ia_level": 2,
         "biokero_ia_bid_share": 2,
+        "jetfuel_ia_level": 4,
+        "synkero_h2_subsidy": 2,
+        "synkero_ia_level": 2,
         "biokero_ia_level": 2,
     },
 )
@@ -1094,8 +1094,8 @@ _delayfixed_jetfuel_ia_delayed = DelayFixed(
         "jetfuel_cost_difference": 2,
         "intersec_decom": 1,
         "jetfuel_lockin_period": 1,
-        "jetfuel_ia": 1,
         "slope_decom": 1,
+        "jetfuel_ia": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -1480,8 +1480,8 @@ def sum_ia_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "subsidized_biokero_ia_investment": 1,
-        "biokero_h2_subsidy": 1,
         "green_h2_subsidy": 1,
+        "biokero_h2_subsidy": 1,
         "jetfuel_lockin_period": 1,
     },
 )
@@ -1500,8 +1500,8 @@ def support_biokero_ia():
     comp_subtype="Normal",
     depends_on={
         "subsidized_synkero_ia_investment": 1,
-        "synkero_h2_subsidy": 1,
         "green_h2_subsidy": 1,
+        "synkero_h2_subsidy": 1,
         "jetfuel_lockin_period": 1,
     },
 )

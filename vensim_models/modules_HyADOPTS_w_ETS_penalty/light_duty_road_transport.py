@@ -214,8 +214,8 @@ def ld_bev_decommissioning():
     depends_on={
         "ld_bev": 1,
         "ld_ice_efficiency": 1,
-        "ld_ev_efficiency": 1,
         "charging_efficiency": 1,
+        "ld_ev_efficiency": 1,
         "electricity_emission_factor": 1,
     },
 )
@@ -372,9 +372,9 @@ def ld_effective_cost():
     comp_subtype="Normal",
     depends_on={
         "ld_fcev_h2_subsidy": 1,
+        "ld_fossil_level": 2,
         "ld_bev_level": 2,
         "ld_fcev_bid_share": 1,
-        "ld_fossil_level": 2,
         "ld_fcev_level": 1,
     },
 )
@@ -550,8 +550,8 @@ _delayfixed_ld_fcev_decommissioning_subsidy_level = DelayFixed(
     depends_on={"_smooth_ld_fcev_desired_investment": 1},
     other_deps={
         "_smooth_ld_fcev_desired_investment": {
-            "initial": {"ld_fcev_level": 2, "ld_bev_level": 1, "ld_fossil_level": 1},
-            "step": {"ld_fcev_level": 2, "ld_bev_level": 1, "ld_fossil_level": 1},
+            "initial": {"ld_fcev_level": 2, "ld_fossil_level": 1, "ld_bev_level": 1},
+            "step": {"ld_fcev_level": 2, "ld_fossil_level": 1, "ld_bev_level": 1},
         }
     },
 )
@@ -701,8 +701,8 @@ def ld_fcev_sector_share():
             "step": {
                 "ld_fcev_commissioning_subsidy_level": 1,
                 "subsidized_ld_fcev_commissioning": 1,
-                "subsidized_ld_fcev_decommissioning": 1,
                 "ld_fcev_decommissioning_subsidy_level": 1,
+                "subsidized_ld_fcev_decommissioning": 1,
             },
         }
     },
@@ -924,10 +924,10 @@ def ld_fossil_early_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "ld_fossil_cost_difference": 2,
-        "car_lifetime": 1,
         "intersec_decom": 1,
-        "slope_decom": 1,
+        "car_lifetime": 1,
         "ld_fossil": 1,
+        "slope_decom": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -1447,8 +1447,8 @@ def sum_ld_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "subsidized_ld_fcev_investment": 1,
-        "ld_fcev_h2_subsidy": 1,
         "green_h2_subsidy": 1,
+        "ld_fcev_h2_subsidy": 1,
     },
 )
 def support_ld_fcev():

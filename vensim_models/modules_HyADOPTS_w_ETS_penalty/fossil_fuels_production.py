@@ -10,8 +10,8 @@ Translated using PySD version 3.14.3
     comp_subtype="Normal",
     depends_on={
         "blue_ng_cost_wo_co2": 1,
-        "gas_emission_factor": 1,
         "cc_capture_rate": 1,
+        "gas_emission_factor": 1,
         "carbon_tax": 1,
     },
 )
@@ -27,7 +27,7 @@ def blue_ng_cost():
     units="€/GJ",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"gas_price": 1, "gas_emission_factor": 1, "ccs_cost": 1},
+    depends_on={"gas_price": 1, "ccs_cost": 1, "gas_emission_factor": 1},
 )
 def blue_ng_cost_wo_co2():
     return gas_price() + gas_emission_factor() * ccs_cost()
@@ -78,8 +78,8 @@ def diesel_lhv():
     depends_on={
         "diesel_cost_wo_co2": 1,
         "diesel_emission_factor": 1,
-        "carbon_tax": 1,
         "diesel_lhv": 1,
+        "carbon_tax": 1,
     },
 )
 def diesel_price():
@@ -133,8 +133,8 @@ def gas_emission_factor():
     comp_subtype="Normal",
     depends_on={
         "high_temperature_excess_activity": 1,
-        "gas_emission_factor": 2,
         "carbon_tax_w_penalty": 1,
+        "gas_emission_factor": 2,
         "carbon_tax": 1,
         "gas_price": 1,
     },

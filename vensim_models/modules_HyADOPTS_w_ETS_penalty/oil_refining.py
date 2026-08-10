@@ -571,8 +571,8 @@ def green_refinery_investment():
     depends_on={
         "refinery_h2_subsidy": 1,
         "green_refinery_bid_share": 1,
-        "green_refinery_level": 1,
         "refinery_equalizer": 1,
+        "green_refinery_level": 1,
     },
 )
 def green_refinery_investment_share():
@@ -830,10 +830,10 @@ _delayfixed_grey_refinery_delayed = DelayFixed(
     comp_subtype="Normal",
     depends_on={
         "grey_h2_cost_difference": 2,
-        "smr_lifetime": 1,
         "intersec_decom": 1,
-        "grey_refinery": 1,
         "slope_decom": 1,
+        "smr_lifetime": 1,
+        "grey_refinery": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -1005,8 +1005,8 @@ def refinery_allocated_emissions():
     depends_on={
         "blue_refinery_sector_share": 1,
         "blue_h2_cost": 1,
-        "refinery_h2_cost": 1,
         "green_refinery_sector_share": 1,
+        "refinery_h2_cost": 1,
         "grey_refinery_sector_share": 1,
         "grey_h2_cost": 1,
     },
@@ -1072,8 +1072,8 @@ def refinery_construction_time():
     depends_on={
         "refinery_forecast_demand": 1,
         "sum_refinery_decommissioning": 1,
-        "refinery_backlog": 1,
         "refinery_construction_time": 1,
+        "refinery_backlog": 1,
         "sum_refinery_activity": 1,
         "innovators": 1,
     },
@@ -1139,8 +1139,8 @@ def refinery_emissions():
     depends_on={
         "refinery_h2_subsidy": 1,
         "blue_refinery_level": 2,
-        "green_refinery_bid_share": 1,
         "grey_refinery_level": 2,
+        "green_refinery_bid_share": 1,
         "green_refinery_level": 1,
     },
 )
