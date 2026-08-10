@@ -1,6 +1,6 @@
 """
 Module heavy_duty_road_transport
-Translated using PySD version 3.14.3
+Translated using PySD version 3.14.0
 """
 
 @component.add(
@@ -11,7 +11,7 @@ Translated using PySD version 3.14.3
     depends_on={"hd_be_lco": 1, "hd_fc_lco": 1},
 )
 def alternative_hd_cost():
-    return float(np.minimum(hd_be_lco(), hd_fc_lco()))
+    return np.minimum(hd_be_lco(), hd_fc_lco())
 
 
 @component.add(
@@ -19,7 +19,7 @@ def alternative_hd_cost():
     units="tCO2",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"initial_hd_emissions": 1, "emissions_cap_lookup": 1, "time": 1},
+    depends_on={"initial_hd_emissions": 1, "time": 1, "emissions_cap_lookup": 1},
 )
 def hd_allocated_emissions():
     return initial_hd_emissions() * emissions_cap_lookup(time())
@@ -35,10 +35,10 @@ def hd_allocated_emissions():
         "hd_be_lco": 1,
         "hd_fc_lco": 1,
         "hd_fcev_sector_share": 1,
-        "hd_fossil_sector_share": 1,
         "hd_ice_lco": 1,
-        "diesel_lhv": 1,
+        "hd_fossil_sector_share": 1,
         "hd_ice_energy_usage": 1,
+        "diesel_lhv": 1,
     },
 )
 def hd_average_cost():
@@ -88,7 +88,7 @@ _integ_hd_backlog = Integ(
     depends_on={"_integ_hd_bev": 1},
     other_deps={
         "_integ_hd_bev": {
-            "initial": {"hd_initial_sector_activity": 1},
+            "initial": {"hd_initial_sector_activity": 1, "hd_bev_initial_share": 1},
             "step": {"hd_bev_commissioning": 1, "hd_bev_decommissioning": 1},
         }
     },
@@ -99,7 +99,7 @@ def hd_bev():
 
 _integ_hd_bev = Integ(
     lambda: hd_bev_commissioning() - hd_bev_decommissioning(),
-    lambda: hd_initial_sector_activity() * 0.014,
+    lambda: hd_initial_sector_activity() * hd_bev_initial_share(),
     "_integ_hd_bev",
 )
 
@@ -123,7 +123,7 @@ def hd_bev_commissioning():
     depends_on={"hd_ice_lco": 1, "hd_be_lco": 2, "hd_fc_lco": 1},
 )
 def hd_bev_competitiveness():
-    return float(np.minimum(hd_ice_lco() / hd_be_lco(), hd_fc_lco() / hd_be_lco()))
+    return np.minimum(hd_ice_lco() / hd_be_lco(), hd_fc_lco() / hd_be_lco())
 
 
 @component.add(
@@ -186,6 +186,11 @@ def hd_bev_emissions():
         * electricity_emission_factor()
         * 1000
     )
+
+
+@component.add(name="HD BEV initial share", comp_type="Constant", comp_subtype="Normal")
+def hd_bev_initial_share():
+    return 0.014
 
 
 @component.add(
@@ -253,8 +258,8 @@ def hd_bev_investment_share():
 def hd_bev_level():
     return (
         1
-        / (1 + float(np.exp(slope() * (1 - hd_bev_competitiveness()))))
-        * float(np.maximum(0.1, hd_bev_sector_share()))
+        / (1 + np.exp(slope() * (1 - hd_bev_competitiveness())))
+        * np.maximum(0.1, hd_bev_sector_share())
     )
 
 
@@ -284,17 +289,15 @@ def hd_bev_sector_share():
     },
 )
 def hd_continuous_investment():
-    return float(
-        np.maximum(
-            (
-                hd_forecast_demand()
-                + sum_hd_decommissioning()
-                + hd_backlog() / truck_procurement_time() / 3
-                - sum_hd_activity()
-            )
-            * (1 - innovators()),
-            0,
+    return np.maximum(
+        (
+            hd_forecast_demand()
+            + sum_hd_decommissioning()
+            + hd_backlog() / truck_procurement_time() / 3
+            - sum_hd_activity()
         )
+        * (1 - innovators()),
+        0,
     )
 
 
@@ -350,9 +353,9 @@ _hardcodedlookup_hd_emissions_cap_lookup = HardcodedLookups(
     comp_subtype="Normal",
     depends_on={
         "hd_fcev_h2_subsidy": 1,
-        "hd_fossil_level": 2,
-        "hd_bev_level": 2,
         "hd_fcev_bid_share": 1,
+        "hd_bev_level": 2,
+        "hd_fossil_level": 2,
         "hd_fcev_level": 1,
     },
 )
@@ -383,7 +386,7 @@ def hd_excess_emissions():
     depends_on={"_integ_hd_fcev": 1},
     other_deps={
         "_integ_hd_fcev": {
-            "initial": {},
+            "initial": {"hd_fcev_initial_share": 1, "hd_initial_sector_activity": 1},
             "step": {"hd_fcev_commissioning": 1, "hd_fcev_decommissioning": 1},
         }
     },
@@ -394,7 +397,7 @@ def hd_fcev():
 
 _integ_hd_fcev = Integ(
     lambda: hd_fcev_commissioning() - hd_fcev_decommissioning(),
-    lambda: 0,
+    lambda: hd_fcev_initial_share() * hd_initial_sector_activity(),
     "_integ_hd_fcev",
 )
 
@@ -454,7 +457,7 @@ _delayfixed_hd_fcev_commissioning_subsidy_level = DelayFixed(
     depends_on={"hd_be_lco": 1, "hd_fc_lco": 2, "hd_ice_lco": 1},
 )
 def hd_fcev_competitiveness():
-    return float(np.minimum(hd_be_lco() / hd_fc_lco(), hd_ice_lco() / hd_fc_lco()))
+    return np.minimum(hd_be_lco() / hd_fc_lco(), hd_ice_lco() / hd_fc_lco())
 
 
 @component.add(
@@ -529,8 +532,8 @@ _delayfixed_hd_fcev_decommissioning_subsidy_level = DelayFixed(
     depends_on={"_smooth_hd_fcev_desired_investment": 1},
     other_deps={
         "_smooth_hd_fcev_desired_investment": {
-            "initial": {"hd_fcev_level": 2, "hd_fossil_level": 1, "hd_bev_level": 1},
-            "step": {"hd_fcev_level": 2, "hd_fossil_level": 1, "hd_bev_level": 1},
+            "initial": {"hd_fcev_level": 2, "hd_bev_level": 1, "hd_fossil_level": 1},
+            "step": {"hd_fcev_level": 2, "hd_bev_level": 1, "hd_fossil_level": 1},
         }
     },
 )
@@ -569,6 +572,13 @@ def hd_fcev_hba_volume():
         / h2_lhv()
         * hd_fcev_bid_share()
     )
+
+
+@component.add(
+    name="HD FCEV initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def hd_fcev_initial_share():
+    return 0
 
 
 @component.add(
@@ -624,8 +634,8 @@ def hd_fcev_investment():
     depends_on={
         "hd_fcev_h2_subsidy": 1,
         "hd_fcev_bid_share": 1,
-        "hd_equalizer": 1,
         "hd_fcev_level": 1,
+        "hd_equalizer": 1,
     },
 )
 def hd_fcev_investment_share():
@@ -645,8 +655,8 @@ def hd_fcev_investment_share():
 def hd_fcev_level():
     return (
         1
-        / (1 + float(np.exp(slope() * (1 - hd_fcev_competitiveness()))))
-        * float(np.maximum(0.1, hd_fcev_sector_share()))
+        / (1 + np.exp(slope() * (1 - hd_fcev_competitiveness())))
+        * np.maximum(0.1, hd_fcev_sector_share())
     )
 
 
@@ -725,7 +735,7 @@ _forecast_hd_forecast_demand = Forecast(
     depends_on={"_integ_hd_fossil": 1},
     other_deps={
         "_integ_hd_fossil": {
-            "initial": {"hd_initial_sector_activity": 1},
+            "initial": {"hd_initial_sector_activity": 1, "hd_fossil_initial_share": 1},
             "step": {
                 "hd_fossil_commissioning": 1,
                 "hd_fossil_decommissioning": 1,
@@ -744,7 +754,7 @@ _integ_hd_fossil = Integ(
     - hd_fossil_decommissioning()
     - hd_fossil_early_decommissioning()
     - hd_fossil_economic_decommissioning(),
-    lambda: hd_initial_sector_activity() * 0.986,
+    lambda: hd_initial_sector_activity() * hd_fossil_initial_share(),
     "_integ_hd_fossil",
 )
 
@@ -768,7 +778,7 @@ def hd_fossil_commissioning():
     depends_on={"hd_be_lco": 1, "hd_ice_lco": 2, "hd_fc_lco": 1},
 )
 def hd_fossil_competitiveness():
-    return float(np.minimum(hd_be_lco() / hd_ice_lco(), hd_fc_lco() / hd_ice_lco()))
+    return np.minimum(hd_be_lco() / hd_ice_lco(), hd_fc_lco() / hd_ice_lco())
 
 
 @component.add(
@@ -833,11 +843,7 @@ def hd_fossil_cost_difference():
     },
 )
 def hd_fossil_decommissioning():
-    return float(
-        np.maximum(
-            0, float(np.minimum(_smooth_hd_fossil_decommissioning(), hd_fossil()))
-        )
-    )
+    return np.maximum(0, np.minimum(_smooth_hd_fossil_decommissioning(), hd_fossil()))
 
 
 _smooth_hd_fossil_decommissioning = Smooth(
@@ -857,7 +863,11 @@ _smooth_hd_fossil_decommissioning = Smooth(
     depends_on={"_delayfixed_hd_fossil_delayed": 1},
     other_deps={
         "_delayfixed_hd_fossil_delayed": {
-            "initial": {"hd_initial_sector_activity": 1, "truck_lifetime": 2},
+            "initial": {
+                "hd_initial_sector_activity": 1,
+                "hd_fossil_initial_share": 1,
+                "truck_lifetime": 2,
+            },
             "step": {"hd_fossil_commissioning": 1},
         }
     },
@@ -869,7 +879,7 @@ def hd_fossil_delayed():
 _delayfixed_hd_fossil_delayed = DelayFixed(
     lambda: hd_fossil_commissioning(),
     lambda: truck_lifetime(),
-    lambda: hd_initial_sector_activity() / truck_lifetime(),
+    lambda: hd_initial_sector_activity() * hd_fossil_initial_share() / truck_lifetime(),
     time_step,
     "_delayfixed_hd_fossil_delayed",
 )
@@ -893,10 +903,10 @@ def hd_fossil_early_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "hd_fossil_cost_difference": 2,
+        "intersec_decom": 1,
         "hd_fossil": 1,
         "truck_lifetime": 1,
         "slope_decom": 1,
-        "intersec_decom": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -909,11 +919,9 @@ def hd_fossil_economic_decommissioning():
                 1
                 / (
                     1
-                    + float(
-                        np.exp(
-                            -slope_decom()
-                            * (hd_fossil_cost_difference() - intersec_decom())
-                        )
+                    + np.exp(
+                        -slope_decom()
+                        * (hd_fossil_cost_difference() - intersec_decom())
                     )
                 )
             ),
@@ -965,6 +973,13 @@ def hd_fossil_emissions():
 
 
 @component.add(
+    name="HD Fossil initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def hd_fossil_initial_share():
+    return 0.986
+
+
+@component.add(
     name="HD Fossil Investment",
     units="GWh/Year",
     comp_type="Auxiliary",
@@ -993,9 +1008,9 @@ def hd_fossil_investment_share():
     comp_subtype="Normal",
     depends_on={
         "hard_regulation": 1,
-        "hd_fossil_competitiveness": 2,
         "slope": 2,
         "hd_fossil_sector_share": 2,
+        "hd_fossil_competitiveness": 2,
         "hd_emissions_cap_lookup": 2,
         "time": 2,
         "hd_zero_emission_level": 1,
@@ -1008,17 +1023,15 @@ def hd_fossil_level():
     return if_then_else(
         hard_regulation() < 0.5,
         lambda: 1
-        / (1 + float(np.exp(slope() * (1 - hd_fossil_competitiveness()))))
-        * float(np.maximum(0.1, hd_fossil_sector_share())),
-        lambda: float(
-            np.minimum(
-                1
-                / (1 + float(np.exp(slope() * (1 - hd_fossil_competitiveness()))))
-                * float(np.maximum(0.1, hd_fossil_sector_share())),
-                hd_emissions_cap_lookup(time())
-                / (1 - hd_emissions_cap_lookup(time()))
-                * hd_zero_emission_level(),
-            )
+        / (1 + np.exp(slope() * (1 - hd_fossil_competitiveness())))
+        * np.maximum(0.1, hd_fossil_sector_share()),
+        lambda: np.minimum(
+            1
+            / (1 + np.exp(slope() * (1 - hd_fossil_competitiveness())))
+            * np.maximum(0.1, hd_fossil_sector_share()),
+            hd_emissions_cap_lookup(time())
+            / (1 - hd_emissions_cap_lookup(time()))
+            * hd_zero_emission_level(),
         ),
     )
 
@@ -1099,7 +1112,7 @@ def hd_innovator_pipeline():
     depends_on={"hd_bev_inno_switch": 1, "hd_fcev_inno_switch": 1},
 )
 def hd_innovators():
-    return float(np.maximum(hd_bev_inno_switch() + hd_fcev_inno_switch(), 1))
+    return np.maximum(hd_bev_inno_switch() + hd_fcev_inno_switch(), 1)
 
 
 @component.add(
@@ -1320,8 +1333,8 @@ def sum_hd_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "subsidized_hd_fcev_investment": 1,
-        "hd_fcev_h2_subsidy": 1,
         "green_h2_subsidy": 1,
+        "hd_fcev_h2_subsidy": 1,
     },
 )
 def support_hd_fcev():

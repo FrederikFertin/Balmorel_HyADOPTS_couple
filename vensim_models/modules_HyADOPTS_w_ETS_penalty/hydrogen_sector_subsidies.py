@@ -1,6 +1,6 @@
 """
 Module hydrogen_sector_subsidies
-Translated using PySD version 3.14.3
+Translated using PySD version 3.14.0
 """
 
 @component.add(
@@ -26,16 +26,14 @@ def biokero_h2_actual_subsidy():
     },
 )
 def biokero_h2_cost():
-    return float(
-        np.maximum(
-            if_then_else(
-                biokero_h2_subsidy() > 0,
-                lambda: derisked_green_h2_cost(),
-                lambda: green_h2_cost(),
-            )
-            - biokero_h2_subsidy(),
-            0.1,
+    return np.maximum(
+        if_then_else(
+            biokero_h2_subsidy() > 0,
+            lambda: derisked_green_h2_cost(),
+            lambda: green_h2_cost(),
         )
+        - biokero_h2_subsidy(),
+        0.1,
     )
 
 
@@ -48,9 +46,9 @@ def biokero_h2_cost():
         "domestic_aviation_subsidy_ytd": 1,
         "international_aviation_subsidy_ytd": 1,
         "biokero_h2_subsidy_limit": 1,
-        "biokero_h2_subsidy_size": 1,
-        "biokero_h2_subsidy_length": 1,
         "time": 1,
+        "biokero_h2_subsidy_length": 1,
+        "biokero_h2_subsidy_size": 1,
     },
 )
 def biokero_h2_subsidy():
@@ -98,22 +96,13 @@ def biokero_h2_subsidy_limit():
 )
 def biokero_h2_subsidy_size():
     return if_then_else(
-        float(
-            np.maximum(
-                float(
-                    np.minimum(biokero_h2_wtp_gap() + bid_increase(), hba_max_subsidy())
-                ),
-                biokero_h2_wtp_gap(),
-            )
+        np.maximum(
+            np.minimum(biokero_h2_wtp_gap() + bid_increase(), hba_max_subsidy()),
+            biokero_h2_wtp_gap(),
         )
         <= hba_auction_cleared(),
-        lambda: float(
-            np.maximum(
-                0.001,
-                float(
-                    np.minimum(hba_max_subsidy(), biokero_h2_wtp_gap() + bid_increase())
-                ),
-            )
+        lambda: np.maximum(
+            0.001, np.minimum(hba_max_subsidy(), biokero_h2_wtp_gap() + bid_increase())
         ),
         lambda: 0,
     )
@@ -142,16 +131,14 @@ def biomeoh_h2_actual_subsidy():
     },
 )
 def biomeoh_h2_cost():
-    return float(
-        np.maximum(
-            0.1,
-            if_then_else(
-                biomeoh_h2_subsidy() > 0,
-                lambda: derisked_green_h2_cost(),
-                lambda: green_h2_cost(),
-            )
-            - biomeoh_h2_subsidy(),
+    return np.maximum(
+        0.1,
+        if_then_else(
+            biomeoh_h2_subsidy() > 0,
+            lambda: derisked_green_h2_cost(),
+            lambda: green_h2_cost(),
         )
+        - biomeoh_h2_subsidy(),
     )
 
 
@@ -163,9 +150,9 @@ def biomeoh_h2_cost():
     depends_on={
         "meoh_subsidy_ytd": 1,
         "biomeoh_h2_subsidy_limit": 1,
-        "biomeoh_h2_subsidy_size": 1,
         "time": 1,
         "biomeoh_h2_subsidy_length": 1,
+        "biomeoh_h2_subsidy_size": 1,
     },
 )
 def biomeoh_h2_subsidy():
@@ -212,22 +199,13 @@ def biomeoh_h2_subsidy_limit():
 )
 def biomeoh_h2_subsidy_size():
     return if_then_else(
-        float(
-            np.maximum(
-                float(
-                    np.minimum(biomeoh_h2_wtp_gap() + bid_increase(), hba_max_subsidy())
-                ),
-                biomeoh_h2_wtp_gap(),
-            )
+        np.maximum(
+            np.minimum(biomeoh_h2_wtp_gap() + bid_increase(), hba_max_subsidy()),
+            biomeoh_h2_wtp_gap(),
         )
         <= hba_auction_cleared(),
-        lambda: float(
-            np.maximum(
-                0.001,
-                float(
-                    np.minimum(hba_max_subsidy(), biomeoh_h2_wtp_gap() + bid_increase())
-                ),
-            )
+        lambda: np.maximum(
+            0.001, np.minimum(hba_max_subsidy(), biomeoh_h2_wtp_gap() + bid_increase())
         ),
         lambda: 0,
     )
@@ -256,16 +234,14 @@ def bionaphtha_h2_actual_subsidy():
     },
 )
 def bionaphtha_h2_cost():
-    return float(
-        np.maximum(
-            if_then_else(
-                bionaphtha_h2_subsidy() > 0,
-                lambda: derisked_green_h2_cost(),
-                lambda: green_h2_cost(),
-            )
-            - bionaphtha_h2_subsidy(),
-            0.1,
+    return np.maximum(
+        if_then_else(
+            bionaphtha_h2_subsidy() > 0,
+            lambda: derisked_green_h2_cost(),
+            lambda: green_h2_cost(),
         )
+        - bionaphtha_h2_subsidy(),
+        0.1,
     )
 
 
@@ -277,9 +253,9 @@ def bionaphtha_h2_cost():
     depends_on={
         "naphtha_subsidy_ytd": 1,
         "bionaphtha_h2_subsidy_limit": 1,
-        "bionaphtha_h2_subsidy_length": 1,
         "bionaphtha_h2_subsidy_size": 1,
         "time": 1,
+        "bionaphtha_h2_subsidy_length": 1,
     },
 )
 def bionaphtha_h2_subsidy():
@@ -326,26 +302,14 @@ def bionaphtha_h2_subsidy_limit():
 )
 def bionaphtha_h2_subsidy_size():
     return if_then_else(
-        float(
-            np.maximum(
-                float(
-                    np.minimum(
-                        bionaphtha_h2_wtp_gap() + bid_increase(), hba_max_subsidy()
-                    )
-                ),
-                bionaphtha_h2_wtp_gap(),
-            )
+        np.maximum(
+            np.minimum(bionaphtha_h2_wtp_gap() + bid_increase(), hba_max_subsidy()),
+            bionaphtha_h2_wtp_gap(),
         )
         <= hba_auction_cleared(),
-        lambda: float(
-            np.maximum(
-                0.001,
-                float(
-                    np.minimum(
-                        hba_max_subsidy(), bionaphtha_h2_wtp_gap() + bid_increase()
-                    )
-                ),
-            )
+        lambda: np.maximum(
+            0.001,
+            np.minimum(hba_max_subsidy(), bionaphtha_h2_wtp_gap() + bid_increase()),
         ),
         lambda: 0,
     )
@@ -389,10 +353,8 @@ _delayfixed_delay_green_h2_cost = DelayFixed(
     },
 )
 def derisked_green_h2_cost():
-    return float(
-        np.maximum(
-            green_h2_derisked_capex() + green_h2_opex() - green_h2_subsidy(), 0.1
-        )
+    return np.maximum(
+        green_h2_derisked_capex() + green_h2_opex() - green_h2_subsidy(), 0.1
     )
 
 
@@ -426,16 +388,14 @@ def emeoh_h2_actual_subsidy():
     depends_on={"emeoh_h2_subsidy": 2, "derisked_green_h2_cost": 1, "green_h2_cost": 1},
 )
 def emeoh_h2_cost():
-    return float(
-        np.maximum(
-            0.1,
-            if_then_else(
-                emeoh_h2_subsidy() > 0,
-                lambda: derisked_green_h2_cost(),
-                lambda: green_h2_cost(),
-            )
-            - emeoh_h2_subsidy(),
+    return np.maximum(
+        0.1,
+        if_then_else(
+            emeoh_h2_subsidy() > 0,
+            lambda: derisked_green_h2_cost(),
+            lambda: green_h2_cost(),
         )
+        - emeoh_h2_subsidy(),
     )
 
 
@@ -447,8 +407,8 @@ def emeoh_h2_cost():
     depends_on={
         "meoh_subsidy_ytd": 1,
         "emeoh_h2_subsidy_limit": 1,
-        "emeoh_h2_subsidy_size": 1,
         "emeoh_h2_subsidy_length": 1,
+        "emeoh_h2_subsidy_size": 1,
         "time": 1,
     },
 )
@@ -496,22 +456,13 @@ def emeoh_h2_subsidy_limit():
 )
 def emeoh_h2_subsidy_size():
     return if_then_else(
-        float(
-            np.maximum(
-                float(
-                    np.minimum(emeoh_h2_wtp_gap() + bid_increase(), hba_max_subsidy())
-                ),
-                emeoh_h2_wtp_gap(),
-            )
+        np.maximum(
+            np.minimum(emeoh_h2_wtp_gap() + bid_increase(), hba_max_subsidy()),
+            emeoh_h2_wtp_gap(),
         )
         <= hba_auction_cleared(),
-        lambda: float(
-            np.maximum(
-                0.001,
-                float(
-                    np.minimum(hba_max_subsidy(), emeoh_h2_wtp_gap() + bid_increase())
-                ),
-            )
+        lambda: np.maximum(
+            0.001, np.minimum(hba_max_subsidy(), emeoh_h2_wtp_gap() + bid_increase())
         ),
         lambda: 0,
     )
@@ -540,16 +491,14 @@ def fertilizer_h2_actual_subsidy():
     },
 )
 def fertilizer_h2_cost():
-    return float(
-        np.maximum(
-            0.1,
-            if_then_else(
-                fertilizer_h2_subsidy() > 0,
-                lambda: derisked_green_h2_cost(),
-                lambda: green_h2_cost(),
-            )
-            - fertilizer_h2_subsidy(),
+    return np.maximum(
+        0.1,
+        if_then_else(
+            fertilizer_h2_subsidy() > 0,
+            lambda: derisked_green_h2_cost(),
+            lambda: green_h2_cost(),
         )
+        - fertilizer_h2_subsidy(),
     )
 
 
@@ -561,9 +510,9 @@ def fertilizer_h2_cost():
     depends_on={
         "fertilizer_subsidy_ytd": 1,
         "fertilizer_h2_subsidy_limit": 1,
+        "time": 1,
         "fertilizer_h2_subsidy_length": 1,
         "fertilizer_h2_subsidy_size": 1,
-        "time": 1,
     },
 )
 def fertilizer_h2_subsidy():
@@ -610,26 +559,14 @@ def fertilizer_h2_subsidy_limit():
 )
 def fertilizer_h2_subsidy_size():
     return if_then_else(
-        float(
-            np.maximum(
-                float(
-                    np.minimum(
-                        green_nh3_h2_wtp_gap() + bid_increase(), hba_max_subsidy()
-                    )
-                ),
-                green_nh3_h2_wtp_gap(),
-            )
+        np.maximum(
+            np.minimum(green_nh3_h2_wtp_gap() + bid_increase(), hba_max_subsidy()),
+            green_nh3_h2_wtp_gap(),
         )
         <= hba_auction_cleared(),
-        lambda: float(
-            np.maximum(
-                0.001,
-                float(
-                    np.minimum(
-                        hba_max_subsidy(), green_nh3_h2_wtp_gap() + bid_increase()
-                    )
-                ),
-            )
+        lambda: np.maximum(
+            0.001,
+            np.minimum(hba_max_subsidy(), green_nh3_h2_wtp_gap() + bid_increase()),
         ),
         lambda: 0,
     )
@@ -661,10 +598,8 @@ def green_h2_cost():
     """
     First CAPEX and OPEX is calculated as €/kWh input energy, then as €/kWh output H2. Electricity costs are added on top, also as €/kWh output H2. Multiplied by LHV of H2 to change the value to €/kg
     """
-    return float(
-        np.maximum(
-            unsubsidized_green_h2_cost() + green_h2_tariff() - green_h2_subsidy(), 0.1
-        )
+    return np.maximum(
+        unsubsidized_green_h2_cost() + green_h2_tariff() - green_h2_subsidy(), 0.1
     )
 
 
@@ -738,16 +673,14 @@ def h2fc_ds_h2_actual_subsidy():
 )
 def h2fc_ds_h2_cost():
     return (
-        float(
-            np.maximum(
-                0.1,
-                if_then_else(
-                    h2fc_ds_h2_subsidy() > 0,
-                    lambda: derisked_green_h2_cost(),
-                    lambda: green_h2_cost(),
-                )
-                - h2fc_ds_h2_subsidy(),
+        np.maximum(
+            0.1,
+            if_then_else(
+                h2fc_ds_h2_subsidy() > 0,
+                lambda: derisked_green_h2_cost(),
+                lambda: green_h2_cost(),
             )
+            - h2fc_ds_h2_subsidy(),
         )
         + ds_subsidy_ban() * 1000
     )
@@ -761,9 +694,9 @@ def h2fc_ds_h2_cost():
     depends_on={
         "shipping_nh3_subsidy_ytd": 1,
         "h2fc_ds_h2_subsidy_limit": 1,
+        "time": 1,
         "h2fc_ds_h2_subsidy_length": 1,
         "h2fc_ds_h2_subsidy_size": 1,
-        "time": 1,
     },
 )
 def h2fc_ds_h2_subsidy():
@@ -810,22 +743,13 @@ def h2fc_ds_h2_subsidy_limit():
 )
 def h2fc_ds_h2_subsidy_size():
     return if_then_else(
-        float(
-            np.maximum(
-                float(
-                    np.minimum(h2fc_ds_h2_wtp_gap() + bid_increase(), hba_max_subsidy())
-                ),
-                h2fc_ds_h2_wtp_gap(),
-            )
+        np.maximum(
+            np.minimum(h2fc_ds_h2_wtp_gap() + bid_increase(), hba_max_subsidy()),
+            h2fc_ds_h2_wtp_gap(),
         )
         <= hba_auction_cleared(),
-        lambda: float(
-            np.maximum(
-                0.001,
-                float(
-                    np.minimum(hba_max_subsidy(), h2fc_ds_h2_wtp_gap() + bid_increase())
-                ),
-            )
+        lambda: np.maximum(
+            0.001, np.minimum(hba_max_subsidy(), h2fc_ds_h2_wtp_gap() + bid_increase())
         ),
         lambda: 0,
     )
@@ -873,16 +797,14 @@ def hd_fcev_h2_actual_subsidy():
 )
 def hd_fcev_h2_cost():
     return (
-        float(
-            np.maximum(
-                0.1,
-                if_then_else(
-                    hd_fcev_h2_subsidy() > 0,
-                    lambda: derisked_green_h2_cost(),
-                    lambda: green_h2_cost(),
-                )
-                - hd_fcev_h2_subsidy(),
+        np.maximum(
+            0.1,
+            if_then_else(
+                hd_fcev_h2_subsidy() > 0,
+                lambda: derisked_green_h2_cost(),
+                lambda: green_h2_cost(),
             )
+            - hd_fcev_h2_subsidy(),
         )
         + hd_subsidy_ban() * 1000
     )
@@ -945,22 +867,13 @@ def hd_fcev_h2_subsidy_limit():
 )
 def hd_fcev_h2_subsidy_size():
     return if_then_else(
-        float(
-            np.maximum(
-                float(
-                    np.minimum(hd_fcev_h2_wtp_gap() + bid_increase(), hba_max_subsidy())
-                ),
-                hd_fcev_h2_wtp_gap(),
-            )
+        np.maximum(
+            np.minimum(hd_fcev_h2_wtp_gap() + bid_increase(), hba_max_subsidy()),
+            hd_fcev_h2_wtp_gap(),
         )
         <= hba_auction_cleared(),
-        lambda: float(
-            np.maximum(
-                0.001,
-                float(
-                    np.minimum(hba_max_subsidy(), hd_fcev_h2_wtp_gap() + bid_increase())
-                ),
-            )
+        lambda: np.maximum(
+            0.001, np.minimum(hba_max_subsidy(), hd_fcev_h2_wtp_gap() + bid_increase())
         ),
         lambda: 0,
     )
@@ -1011,16 +924,14 @@ def ld_fcev_h2_actual_subsidy():
     },
 )
 def ld_fcev_h2_cost():
-    return float(
-        np.maximum(
-            0.1,
-            if_then_else(
-                ld_fcev_h2_subsidy() > 0,
-                lambda: derisked_green_h2_cost(),
-                lambda: green_h2_cost(),
-            )
-            - ld_fcev_h2_subsidy(),
+    return np.maximum(
+        0.1,
+        if_then_else(
+            ld_fcev_h2_subsidy() > 0,
+            lambda: derisked_green_h2_cost(),
+            lambda: green_h2_cost(),
         )
+        - ld_fcev_h2_subsidy(),
     )
 
 
@@ -1032,9 +943,9 @@ def ld_fcev_h2_cost():
     depends_on={
         "light_duty_subsidy_ytd": 1,
         "ld_fcev_h2_subsidy_limit": 1,
+        "time": 1,
         "ld_fcev_h2_subsidy_length": 1,
         "ld_fcev_h2_subsidy_size": 1,
-        "time": 1,
     },
 )
 def ld_fcev_h2_subsidy():
@@ -1081,22 +992,13 @@ def ld_fcev_h2_subsidy_limit():
 )
 def ld_fcev_h2_subsidy_size():
     return if_then_else(
-        float(
-            np.maximum(
-                float(
-                    np.minimum(ld_fcev_h2_wtp_gap() + bid_increase(), hba_max_subsidy())
-                ),
-                ld_fcev_h2_wtp_gap(),
-            )
+        np.maximum(
+            np.minimum(ld_fcev_h2_wtp_gap() + bid_increase(), hba_max_subsidy()),
+            ld_fcev_h2_wtp_gap(),
         )
         <= hba_auction_cleared(),
-        lambda: float(
-            np.maximum(
-                0.001,
-                float(
-                    np.minimum(hba_max_subsidy(), ld_fcev_h2_wtp_gap() + bid_increase())
-                ),
-            )
+        lambda: np.maximum(
+            0.001, np.minimum(hba_max_subsidy(), ld_fcev_h2_wtp_gap() + bid_increase())
         ),
         lambda: 0,
     )
@@ -1125,16 +1027,14 @@ def meoh_ds_h2_actual_subsidy():
     },
 )
 def meoh_ds_h2_cost():
-    return float(
-        np.maximum(
-            0.1,
-            if_then_else(
-                meoh_ds_h2_subsidy() > 0,
-                lambda: derisked_green_h2_cost(),
-                lambda: green_h2_cost(),
-            )
-            - meoh_ds_h2_subsidy(),
+    return np.maximum(
+        0.1,
+        if_then_else(
+            meoh_ds_h2_subsidy() > 0,
+            lambda: derisked_green_h2_cost(),
+            lambda: green_h2_cost(),
         )
+        - meoh_ds_h2_subsidy(),
     )
 
 
@@ -1146,9 +1046,9 @@ def meoh_ds_h2_cost():
     depends_on={
         "shipping_meoh_subsidy_ytd": 1,
         "meoh_ds_h2_subsidy_limit": 1,
-        "meoh_ds_h2_subsidy_size": 1,
-        "meoh_ds_h2_subsidy_length": 1,
         "time": 1,
+        "meoh_ds_h2_subsidy_length": 1,
+        "meoh_ds_h2_subsidy_size": 1,
     },
 )
 def meoh_ds_h2_subsidy():
@@ -1195,22 +1095,13 @@ def meoh_ds_h2_subsidy_limit():
 )
 def meoh_ds_h2_subsidy_size():
     return if_then_else(
-        float(
-            np.maximum(
-                float(
-                    np.minimum(meoh_ds_h2_wtp_gap() + bid_increase(), hba_max_subsidy())
-                ),
-                meoh_ds_h2_wtp_gap(),
-            )
+        np.maximum(
+            np.minimum(meoh_ds_h2_wtp_gap() + bid_increase(), hba_max_subsidy()),
+            meoh_ds_h2_wtp_gap(),
         )
         <= hba_auction_cleared(),
-        lambda: float(
-            np.maximum(
-                0.001,
-                float(
-                    np.minimum(hba_max_subsidy(), meoh_ds_h2_wtp_gap() + bid_increase())
-                ),
-            )
+        lambda: np.maximum(
+            0.001, np.minimum(hba_max_subsidy(), meoh_ds_h2_wtp_gap() + bid_increase())
         ),
         lambda: 0,
     )
@@ -1239,16 +1130,14 @@ def meoh_is_h2_actual_subsidy():
     },
 )
 def meoh_is_h2_cost():
-    return float(
-        np.maximum(
-            0.1,
-            if_then_else(
-                meoh_is_h2_subsidy() > 0,
-                lambda: derisked_green_h2_cost(),
-                lambda: green_h2_cost(),
-            )
-            - meoh_is_h2_subsidy(),
+    return np.maximum(
+        0.1,
+        if_then_else(
+            meoh_is_h2_subsidy() > 0,
+            lambda: derisked_green_h2_cost(),
+            lambda: green_h2_cost(),
         )
+        - meoh_is_h2_subsidy(),
     )
 
 
@@ -1260,9 +1149,9 @@ def meoh_is_h2_cost():
     depends_on={
         "shipping_meoh_subsidy_ytd": 1,
         "meoh_is_h2_subsidy_limit": 1,
+        "time": 1,
         "meoh_is_h2_subsidy_size": 1,
         "meoh_is_h2_subsidy_length": 1,
-        "time": 1,
     },
 )
 def meoh_is_h2_subsidy():
@@ -1309,22 +1198,13 @@ def meoh_is_h2_subsidy_limit():
 )
 def meoh_is_h2_subsidy_size():
     return if_then_else(
-        float(
-            np.maximum(
-                float(
-                    np.minimum(meoh_is_h2_wtp_gap() + bid_increase(), hba_max_subsidy())
-                ),
-                meoh_is_h2_wtp_gap(),
-            )
+        np.maximum(
+            np.minimum(meoh_is_h2_wtp_gap() + bid_increase(), hba_max_subsidy()),
+            meoh_is_h2_wtp_gap(),
         )
         <= hba_auction_cleared(),
-        lambda: float(
-            np.maximum(
-                0.001,
-                float(
-                    np.minimum(hba_max_subsidy(), meoh_is_h2_wtp_gap() + bid_increase())
-                ),
-            )
+        lambda: np.maximum(
+            0.001, np.minimum(hba_max_subsidy(), meoh_is_h2_wtp_gap() + bid_increase())
         ),
         lambda: 0,
     )
@@ -1353,16 +1233,14 @@ def nh3_is_h2_actual_subsidy():
     },
 )
 def nh3_is_h2_cost():
-    return float(
-        np.maximum(
-            0.1,
-            if_then_else(
-                nh3_is_h2_subsidy() > 0,
-                lambda: derisked_green_h2_cost(),
-                lambda: green_h2_cost(),
-            )
-            - nh3_is_h2_subsidy(),
+    return np.maximum(
+        0.1,
+        if_then_else(
+            nh3_is_h2_subsidy() > 0,
+            lambda: derisked_green_h2_cost(),
+            lambda: green_h2_cost(),
         )
+        - nh3_is_h2_subsidy(),
     )
 
 
@@ -1423,22 +1301,13 @@ def nh3_is_h2_subsidy_limit():
 )
 def nh3_is_h2_subsidy_size():
     return if_then_else(
-        float(
-            np.maximum(
-                float(
-                    np.minimum(nh3_is_h2_wtp_gap() + bid_increase(), hba_max_subsidy())
-                ),
-                nh3_is_h2_wtp_gap(),
-            )
+        np.maximum(
+            np.minimum(nh3_is_h2_wtp_gap() + bid_increase(), hba_max_subsidy()),
+            nh3_is_h2_wtp_gap(),
         )
         <= hba_auction_cleared(),
-        lambda: float(
-            np.maximum(
-                0.001,
-                float(
-                    np.minimum(hba_max_subsidy(), nh3_is_h2_wtp_gap() + bid_increase())
-                ),
-            )
+        lambda: np.maximum(
+            0.001, np.minimum(hba_max_subsidy(), nh3_is_h2_wtp_gap() + bid_increase())
         ),
         lambda: 0,
     )
@@ -1469,16 +1338,14 @@ def nm_h2_actual_subsidy():
 )
 def nm_h2_cost():
     return (
-        float(
-            np.maximum(
-                0.1,
-                if_then_else(
-                    nm_h2_subsidy() > 0,
-                    lambda: derisked_green_h2_cost(),
-                    lambda: green_h2_cost(),
-                )
-                - nm_h2_subsidy(),
+        np.maximum(
+            0.1,
+            if_then_else(
+                nm_h2_subsidy() > 0,
+                lambda: derisked_green_h2_cost(),
+                lambda: green_h2_cost(),
             )
+            - nm_h2_subsidy(),
         )
         + ht_subsidy_ban() * 1000
     )
@@ -1503,9 +1370,9 @@ def nm_h2_gj_cost():
     depends_on={
         "high_temperature_subsidy_ytd": 1,
         "nm_h2_subsidy_limit": 1,
-        "nm_h2_subsidy_length": 1,
-        "nm_h2_subsidy_size": 1,
         "time": 1,
+        "nm_h2_subsidy_size": 1,
+        "nm_h2_subsidy_length": 1,
     },
 )
 def nm_h2_subsidy():
@@ -1549,22 +1416,13 @@ def nm_h2_subsidy_limit():
 )
 def nm_h2_subsidy_size():
     return if_then_else(
-        float(
-            np.maximum(
-                float(
-                    np.minimum(h2_nm_h2_wtp_gap() + bid_increase(), hba_max_subsidy())
-                ),
-                h2_nm_h2_wtp_gap(),
-            )
+        np.maximum(
+            np.minimum(h2_nm_h2_wtp_gap() + bid_increase(), hba_max_subsidy()),
+            h2_nm_h2_wtp_gap(),
         )
         <= hba_auction_cleared(),
-        lambda: float(
-            np.maximum(
-                0.001,
-                float(
-                    np.minimum(hba_max_subsidy(), h2_nm_h2_wtp_gap() + bid_increase())
-                ),
-            )
+        lambda: np.maximum(
+            0.001, np.minimum(hba_max_subsidy(), h2_nm_h2_wtp_gap() + bid_increase())
         ),
         lambda: 0,
     )
@@ -1603,16 +1461,14 @@ def refinery_h2_actual_subsidy():
     },
 )
 def refinery_h2_cost():
-    return float(
-        np.maximum(
-            0.1,
-            if_then_else(
-                refinery_h2_subsidy() > 0,
-                lambda: derisked_green_h2_cost(),
-                lambda: green_h2_cost(),
-            )
-            - refinery_h2_subsidy(),
+    return np.maximum(
+        0.1,
+        if_then_else(
+            refinery_h2_subsidy() > 0,
+            lambda: derisked_green_h2_cost(),
+            lambda: green_h2_cost(),
         )
+        - refinery_h2_subsidy(),
     )
 
 
@@ -1624,9 +1480,9 @@ def refinery_h2_cost():
     depends_on={
         "refinery_subsidy_ytd": 1,
         "refinery_h2_subsidy_limit": 1,
+        "time": 1,
         "refinery_h2_subsidy_length": 1,
         "refinery_h2_subsidy_size": 1,
-        "time": 1,
     },
 )
 def refinery_h2_subsidy():
@@ -1673,26 +1529,14 @@ def refinery_h2_subsidy_limit():
 )
 def refinery_h2_subsidy_size():
     return if_then_else(
-        float(
-            np.maximum(
-                float(
-                    np.minimum(
-                        green_refinery_h2_wtp_gap() + bid_increase(), hba_max_subsidy()
-                    )
-                ),
-                green_refinery_h2_wtp_gap(),
-            )
+        np.maximum(
+            np.minimum(green_refinery_h2_wtp_gap() + bid_increase(), hba_max_subsidy()),
+            green_refinery_h2_wtp_gap(),
         )
         <= hba_auction_cleared(),
-        lambda: float(
-            np.maximum(
-                0.001,
-                float(
-                    np.minimum(
-                        hba_max_subsidy(), green_refinery_h2_wtp_gap() + bid_increase()
-                    )
-                ),
-            )
+        lambda: np.maximum(
+            0.001,
+            np.minimum(hba_max_subsidy(), green_refinery_h2_wtp_gap() + bid_increase()),
         ),
         lambda: 0,
     )
@@ -1717,16 +1561,14 @@ def steel_h2_actual_subsidy():
     depends_on={"steel_h2_subsidy": 2, "derisked_green_h2_cost": 1, "green_h2_cost": 1},
 )
 def steel_h2_cost():
-    return float(
-        np.maximum(
-            0.1,
-            if_then_else(
-                steel_h2_subsidy() > 0,
-                lambda: derisked_green_h2_cost(),
-                lambda: green_h2_cost(),
-            )
-            - steel_h2_subsidy(),
+    return np.maximum(
+        0.1,
+        if_then_else(
+            steel_h2_subsidy() > 0,
+            lambda: derisked_green_h2_cost(),
+            lambda: green_h2_cost(),
         )
+        - steel_h2_subsidy(),
     )
 
 
@@ -1738,9 +1580,9 @@ def steel_h2_cost():
     depends_on={
         "steel_subsidy_ytd": 1,
         "steel_h2_subsidy_limit": 1,
-        "steel_h2_subsidy_size": 1,
-        "steel_h2_subsidy_length": 1,
         "time": 1,
+        "steel_h2_subsidy_length": 1,
+        "steel_h2_subsidy_size": 1,
     },
 )
 def steel_h2_subsidy():
@@ -1787,26 +1629,14 @@ def steel_h2_subsidy_limit():
 )
 def steel_h2_subsidy_size():
     return if_then_else(
-        float(
-            np.maximum(
-                float(
-                    np.minimum(
-                        h2dri_eaf_h2_wtp_gap() + bid_increase(), hba_max_subsidy()
-                    )
-                ),
-                h2dri_eaf_h2_wtp_gap(),
-            )
+        np.maximum(
+            np.minimum(h2dri_eaf_h2_wtp_gap() + bid_increase(), hba_max_subsidy()),
+            h2dri_eaf_h2_wtp_gap(),
         )
         <= hba_auction_cleared(),
-        lambda: float(
-            np.maximum(
-                0.001,
-                float(
-                    np.minimum(
-                        hba_max_subsidy(), h2dri_eaf_h2_wtp_gap() + bid_increase()
-                    )
-                ),
-            )
+        lambda: np.maximum(
+            0.001,
+            np.minimum(hba_max_subsidy(), h2dri_eaf_h2_wtp_gap() + bid_increase()),
         ),
         lambda: 0,
     )
@@ -1921,16 +1751,14 @@ def synkero_h2_actual_subsidy():
     },
 )
 def synkero_h2_cost():
-    return float(
-        np.maximum(
-            if_then_else(
-                synkero_h2_subsidy() > 0,
-                lambda: derisked_green_h2_cost(),
-                lambda: green_h2_cost(),
-            )
-            - synkero_h2_subsidy(),
-            0.1,
+    return np.maximum(
+        if_then_else(
+            synkero_h2_subsidy() > 0,
+            lambda: derisked_green_h2_cost(),
+            lambda: green_h2_cost(),
         )
+        - synkero_h2_subsidy(),
+        0.1,
     )
 
 
@@ -1943,9 +1771,9 @@ def synkero_h2_cost():
         "domestic_aviation_subsidy_ytd": 1,
         "international_aviation_subsidy_ytd": 1,
         "synkero_h2_subsidy_limit": 1,
-        "synkero_h2_subsidy_length": 1,
-        "synkero_h2_subsidy_size": 1,
         "time": 1,
+        "synkero_h2_subsidy_size": 1,
+        "synkero_h2_subsidy_length": 1,
     },
 )
 def synkero_h2_subsidy():
@@ -1992,22 +1820,13 @@ def synkero_h2_subsidy_limit():
 )
 def synkero_h2_subsidy_size():
     return if_then_else(
-        float(
-            np.maximum(
-                float(
-                    np.minimum(synkero_h2_wtp_gap() + bid_increase(), hba_max_subsidy())
-                ),
-                synkero_h2_wtp_gap(),
-            )
+        np.maximum(
+            np.minimum(synkero_h2_wtp_gap() + bid_increase(), hba_max_subsidy()),
+            synkero_h2_wtp_gap(),
         )
         <= hba_auction_cleared(),
-        lambda: float(
-            np.maximum(
-                0.001,
-                float(
-                    np.minimum(hba_max_subsidy(), synkero_h2_wtp_gap() + bid_increase())
-                ),
-            )
+        lambda: np.maximum(
+            0.001, np.minimum(hba_max_subsidy(), synkero_h2_wtp_gap() + bid_increase())
         ),
         lambda: 0,
     )
@@ -2036,16 +1855,14 @@ def synnaphtha_h2_actual_subsidy():
     },
 )
 def synnaphtha_h2_cost():
-    return float(
-        np.maximum(
-            if_then_else(
-                synnaphtha_h2_subsidy() > 0,
-                lambda: derisked_green_h2_cost(),
-                lambda: green_h2_cost(),
-            )
-            - synnaphtha_h2_subsidy(),
-            0.1,
+    return np.maximum(
+        if_then_else(
+            synnaphtha_h2_subsidy() > 0,
+            lambda: derisked_green_h2_cost(),
+            lambda: green_h2_cost(),
         )
+        - synnaphtha_h2_subsidy(),
+        0.1,
     )
 
 
@@ -2058,8 +1875,8 @@ def synnaphtha_h2_cost():
         "naphtha_subsidy_ytd": 1,
         "synnaphtha_h2_subsidy_limit": 1,
         "synnaphtha_h2_subsidy_length": 1,
-        "synnaphtha_h2_subsidy_size": 1,
         "time": 1,
+        "synnaphtha_h2_subsidy_size": 1,
     },
 )
 def synnaphtha_h2_subsidy():
@@ -2106,26 +1923,14 @@ def synnaphtha_h2_subsidy_limit():
 )
 def synnaphtha_h2_subsidy_size():
     return if_then_else(
-        float(
-            np.maximum(
-                float(
-                    np.minimum(
-                        synnaphtha_h2_wtp_gap() + bid_increase(), hba_max_subsidy()
-                    )
-                ),
-                synnaphtha_h2_wtp_gap(),
-            )
+        np.maximum(
+            np.minimum(synnaphtha_h2_wtp_gap() + bid_increase(), hba_max_subsidy()),
+            synnaphtha_h2_wtp_gap(),
         )
         <= hba_auction_cleared(),
-        lambda: float(
-            np.maximum(
-                0.001,
-                float(
-                    np.minimum(
-                        hba_max_subsidy(), synnaphtha_h2_wtp_gap() + bid_increase()
-                    )
-                ),
-            )
+        lambda: np.maximum(
+            0.001,
+            np.minimum(hba_max_subsidy(), synnaphtha_h2_wtp_gap() + bid_increase()),
         ),
         lambda: 0,
     )
@@ -2166,8 +1971,8 @@ _integ_total_subsidy_cost = Integ(
             "step": {
                 "electrolyzer_investments": 1,
                 "electrolyser_capacity": 2,
-                "wac_green_h2": 2,
                 "green_h2_cost": 1,
+                "wac_green_h2": 2,
                 "delay_green_h2_cost": 1,
                 "support_terminations": 1,
             },

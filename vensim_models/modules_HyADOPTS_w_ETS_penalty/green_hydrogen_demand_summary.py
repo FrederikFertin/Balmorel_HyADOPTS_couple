@@ -1,6 +1,6 @@
 """
 Module green_hydrogen_demand_summary
-Translated using PySD version 3.14.3
+Translated using PySD version 3.14.0
 """
 
 @component.add(
@@ -91,8 +91,8 @@ def bionaphtha_h2_wtp_gap():
     comp_subtype="Normal",
     depends_on={
         "h2_lhv": 1,
-        "fertilizer_blue_hydrogen_demand": 1,
         "refinery_blue_hydrogen_demand": 1,
+        "fertilizer_blue_hydrogen_demand": 1,
     },
 )
 def blue_hydrogen_twh():
@@ -154,8 +154,8 @@ def green_refinery_h2_wtp_gap():
     comp_subtype="Normal",
     depends_on={
         "h2_lhv": 1,
-        "fertilizer_grey_hydrogen_demand": 1,
         "refinery_grey_hydrogen_demand": 1,
+        "fertilizer_grey_hydrogen_demand": 1,
     },
 )
 def grey_hydrogen_twh():
@@ -401,14 +401,12 @@ def synnaphtha_h2_wtp_gap():
     },
 )
 def total_green_hydrogen_demand():
-    return float(
-        np.maximum(
-            5000,
-            industry_hydrogen_demand()
-            + power_hydrogen_demand()
-            + transportation_hydrogen_demand()
-            + buildings_hydrogen_demand(),
-        )
+    return np.maximum(
+        5000,
+        industry_hydrogen_demand()
+        + power_hydrogen_demand()
+        + transportation_hydrogen_demand()
+        + buildings_hydrogen_demand(),
     )
 
 

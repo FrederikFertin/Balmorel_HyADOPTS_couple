@@ -1,6 +1,6 @@
 """
 Module steel_production
-Translated using PySD version 3.14.3
+Translated using PySD version 3.14.0
 """
 
 @component.add(
@@ -10,10 +10,10 @@ Translated using PySD version 3.14.3
     comp_subtype="Normal",
     depends_on={
         "bf_bof_cost": 1,
-        "cc_capture_rate": 1,
-        "carbon_tax": 1,
-        "ccs_cost": 1,
         "bf_coal_emission_factor": 1,
+        "carbon_tax": 1,
+        "cc_capture_rate": 1,
+        "ccs_cost": 1,
     },
 )
 def bf_bof_ccs_cost():
@@ -32,15 +32,15 @@ def bf_bof_ccs_cost():
         "carbon_tax_w_penalty": 1,
         "bf_coal_emission_factor": 2,
         "carbon_tax": 1,
-        "coal_price": 1,
         "coal_to_steel": 1,
         "coal_lhv": 1,
+        "coal_price": 1,
         "grid_electricity_price": 1,
         "el_to_steel_bf_coal": 1,
-        "inflation_lookup": 1,
-        "foundry_af": 1,
         "foundry_operating_hours": 1,
         "bf_coal_capex": 1,
+        "inflation_lookup": 1,
+        "foundry_af": 1,
     },
 )
 def bf_bof_cost():
@@ -69,10 +69,10 @@ def bf_bof_cost():
     comp_subtype="Normal",
     depends_on={
         "bf_bof_cost": 1,
-        "inflation_lookup": 1,
-        "foundry_af": 1,
         "foundry_operating_hours": 1,
         "bf_coal_capex": 1,
+        "inflation_lookup": 1,
+        "foundry_af": 1,
     },
 )
 def bf_bof_cost_marginal():
@@ -98,8 +98,8 @@ def bf_coal_capex():
     comp_subtype="Normal",
     depends_on={
         "bf_bof_cost": 1,
-        "carbon_tax": 1,
         "electricity_emission_factor": 1,
+        "carbon_tax": 1,
         "bf_coal_emission_factor": 1,
         "el_to_steel_bf_coal": 1,
     },
@@ -319,9 +319,9 @@ def h2dri_cost():
     depends_on={
         "grid_electricity_price": 1,
         "el_to_steel_h2dri": 1,
+        "h2dri_capex": 1,
         "h2dri_capex_subsidy": 1,
         "foundry_operating_hours": 1,
-        "h2dri_capex": 1,
     },
 )
 def h2dri_cost_without_h2():
@@ -341,9 +341,9 @@ def h2dri_learning_curve():
     """
     Needs to have built the equivalent to 2 MT/steel/year of capacity before further learning is obtained.
     """
-    return (
-        float(np.maximum(h2dri_plant_size(), h2dri_eaf())) / h2dri_plant_size()
-    ) ** (float(np.log(1 - h2dri_learning_rate())) / float(np.log(2)))
+    return (np.maximum(h2dri_plant_size(), h2dri_eaf()) / h2dri_plant_size()) ** (
+        np.log(1 - h2dri_learning_rate()) / np.log(2)
+    )
 
 
 @component.add(
@@ -399,10 +399,10 @@ def ngdri_capex():
         "gas_to_steel": 1,
         "el_to_steel_ngdri": 1,
         "grid_electricity_price": 1,
-        "ngdri_capex": 1,
-        "foundry_af": 1,
         "foundry_operating_hours": 1,
+        "ngdri_capex": 1,
         "inflation_lookup": 1,
+        "foundry_af": 1,
     },
 )
 def ngdri_cost():
@@ -463,8 +463,8 @@ def steel_co2_wtp():
     comp_subtype="Normal",
     depends_on={
         "bf_bof_cost": 1,
-        "renewable_electricity_price": 1,
         "el_to_steel_h2dri": 1,
+        "renewable_electricity_price": 1,
         "h2_to_steel": 1,
     },
 )

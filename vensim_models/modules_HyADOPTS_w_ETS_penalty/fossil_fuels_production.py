@@ -1,6 +1,6 @@
 """
 Module fossil_fuels_production
-Translated using PySD version 3.14.3
+Translated using PySD version 3.14.0
 """
 
 @component.add(
@@ -10,9 +10,9 @@ Translated using PySD version 3.14.3
     comp_subtype="Normal",
     depends_on={
         "blue_ng_cost_wo_co2": 1,
-        "cc_capture_rate": 1,
         "gas_emission_factor": 1,
         "carbon_tax": 1,
+        "cc_capture_rate": 1,
     },
 )
 def blue_ng_cost():
@@ -77,8 +77,8 @@ def diesel_lhv():
     comp_subtype="Normal",
     depends_on={
         "diesel_cost_wo_co2": 1,
-        "diesel_emission_factor": 1,
         "carbon_tax": 1,
+        "diesel_emission_factor": 1,
         "diesel_lhv": 1,
     },
 )
@@ -133,8 +133,8 @@ def gas_emission_factor():
     comp_subtype="Normal",
     depends_on={
         "high_temperature_excess_activity": 1,
-        "carbon_tax_w_penalty": 1,
         "gas_emission_factor": 2,
+        "carbon_tax_w_penalty": 1,
         "carbon_tax": 1,
         "gas_price": 1,
     },
@@ -170,7 +170,7 @@ def hfo_cost():
     """
     return (
         if_then_else(
-            float(np.maximum(is_excess_activity(), ds_excess_activity())) > 0,
+            np.maximum(is_excess_activity(), ds_excess_activity()) > 0,
             lambda: carbon_tax_w_penalty() * hfo_emission_factor(),
             lambda: carbon_tax() * hfo_emission_factor(),
         )
@@ -217,8 +217,7 @@ def hfo_lhv():
 def jetfuel_cost():
     return (
         if_then_else(
-            float(np.maximum(ia_excess_emissions(), da_excess_emissions()))
-            * hard_regulation()
+            np.maximum(ia_excess_emissions(), da_excess_emissions()) * hard_regulation()
             > 0,
             lambda: carbon_tax_w_penalty() * jetfuel_emission_factor(),
             lambda: carbon_tax() * jetfuel_emission_factor(),

@@ -1,6 +1,6 @@
 """
 Module power_and_electricity__nondynamic
-Translated using PySD version 3.14.3
+Translated using PySD version 3.14.0
 """
 
 @component.add(

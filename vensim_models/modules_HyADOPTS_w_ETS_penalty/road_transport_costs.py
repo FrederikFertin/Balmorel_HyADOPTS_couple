@@ -1,6 +1,6 @@
 """
 Module road_transport_costs
-Translated using PySD version 3.14.3
+Translated using PySD version 3.14.0
 """
 
 @component.add(
@@ -118,9 +118,9 @@ def hd_battery_weight():
         "hd_be_powertrain_capex": 1,
         "hd_be_storage_capex": 1,
         "hd_rest_of_vehicle_capex": 1,
+        "hd_af": 1,
         "vehicle_insurance": 1,
         "hd_scrappage_value": 1,
-        "hd_af": 1,
         "hd_annual_km": 1,
     },
 )
@@ -140,7 +140,7 @@ def hd_be_capex():
     depends_on={"hd_weight": 1, "hd_battery_weight": 1},
 )
 def hd_be_energy_usage():
-    return 0.3814 * float(np.log(hd_weight() + hd_battery_weight())) - 2.6735
+    return 0.3814 * np.log(hd_weight() + hd_battery_weight()) - 2.6735
 
 
 @component.add(
@@ -171,9 +171,9 @@ def hd_be_om():
     comp_subtype="Normal",
     depends_on={
         "hd_be_om": 1,
+        "grid_electricity_price": 1,
         "charging_efficiency": 1,
         "hd_be_energy_usage": 1,
-        "grid_electricity_price": 1,
     },
 )
 def hd_be_opex():
@@ -250,11 +250,11 @@ def hd_bev_ef():
     depends_on={
         "hd_fc_lco": 1,
         "hd_be_lco": 1,
-        "diesel_emission_factor": 2,
-        "carbon_tax": 1,
-        "hd_ice_lco": 1,
         "hd_ice_energy_usage": 2,
+        "diesel_emission_factor": 2,
+        "hd_ice_lco": 1,
         "diesel_lhv": 2,
+        "carbon_tax": 1,
     },
 )
 def hd_co2_wtp():
@@ -262,7 +262,7 @@ def hd_co2_wtp():
     €/km / (tCO2/km)
     """
     return (
-        float(np.minimum(hd_fc_lco(), hd_be_lco()))
+        np.minimum(hd_fc_lco(), hd_be_lco())
         - (
             hd_ice_lco()
             - diesel_emission_factor()
@@ -280,9 +280,9 @@ def hd_co2_wtp():
     comp_subtype="Normal",
     depends_on={
         "hd_fossil_ef": 1,
-        "hd_relative_emissions_reduction_lookup": 1,
-        "hard_regulation": 1,
         "time": 1,
+        "hard_regulation": 1,
+        "hd_relative_emissions_reduction_lookup": 1,
     },
 )
 def hd_current_emissions_cap():
@@ -330,9 +330,9 @@ def hd_ev_efficiency():
         "hd_fc_powertrain_capex": 1,
         "hd_fc_storage_capex": 1,
         "hd_rest_of_vehicle_capex": 1,
+        "hd_af": 1,
         "vehicle_insurance": 1,
         "hd_scrappage_value": 1,
-        "hd_af": 1,
         "hd_annual_km": 1,
     },
 )
@@ -426,7 +426,7 @@ def hd_fc_storage_capacity():
     units="€",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"rt_battery_cost": 1, "h2_lhv": 1, "hd_fc_storage_capacity": 1},
+    depends_on={"rt_battery_cost": 1, "hd_fc_storage_capacity": 1, "h2_lhv": 1},
 )
 def hd_fc_storage_capex():
     """
@@ -478,8 +478,8 @@ def hd_fossil_ef():
     depends_on={
         "diesel_price": 1,
         "hd_fossil_biodiesel_share": 2,
-        "diesel_lhv": 1,
         "biodiesel_consumer_price": 1,
+        "diesel_lhv": 1,
     },
 )
 def hd_fossil_fuel_cost():
@@ -502,9 +502,9 @@ def hd_fossil_fuel_cost():
         "hd_ice_powertrain_capex": 1,
         "hd_ice_storage_capex": 1,
         "hd_rest_of_vehicle_capex": 1,
+        "hd_af": 1,
         "vehicle_insurance": 1,
         "hd_scrappage_value": 1,
-        "hd_af": 1,
         "hd_annual_km": 1,
     },
 )
@@ -528,7 +528,7 @@ def hd_ice_capex():
     depends_on={"hd_weight": 1},
 )
 def hd_ice_energy_usage():
-    return 0.0903 * float(np.log(hd_weight())) - 0.6404
+    return 0.0903 * np.log(hd_weight()) - 0.6404
 
 
 @component.add(
@@ -719,9 +719,9 @@ def ld_annual_km():
         "ld_be_engine_capex": 1,
         "ld_be_storage_capex": 1,
         "ld_rest_of_vehicle_capex": 1,
+        "vehicle_insurance": 1,
         "ld_af": 1,
         "ld_scrappage_value": 1,
-        "vehicle_insurance": 1,
         "ld_annual_km": 1,
     },
 )
@@ -782,10 +782,10 @@ def ld_be_om():
     comp_subtype="Normal",
     depends_on={
         "ld_be_om": 1,
-        "charging_efficiency": 1,
         "ld_be_energy_usage": 1,
-        "electricity_taxes": 1,
         "grid_electricity_price": 1,
+        "charging_efficiency": 1,
+        "electricity_taxes": 1,
     },
 )
 def ld_be_opex():
@@ -842,15 +842,15 @@ def ld_bev_ef():
         "ld_fc_lco": 1,
         "ld_be_lco": 1,
         "diesel_emission_factor": 2,
-        "carbon_tax": 1,
+        "ld_ice_energy_usage": 2,
         "ld_ice_lco": 1,
         "diesel_lhv": 2,
-        "ld_ice_energy_usage": 2,
+        "carbon_tax": 1,
     },
 )
 def ld_co2_wtp():
     return (
-        float(np.minimum(ld_fc_lco(), ld_be_lco()))
+        np.minimum(ld_fc_lco(), ld_be_lco())
         - (
             ld_ice_lco()
             - diesel_emission_factor()
@@ -940,9 +940,9 @@ def ld_ev_efficiency():
         "ld_fc_engine_capex": 1,
         "ld_fc_storage_capex": 1,
         "ld_rest_of_vehicle_capex": 1,
+        "vehicle_insurance": 1,
         "ld_af": 1,
         "ld_scrappage_value": 1,
-        "vehicle_insurance": 1,
         "ld_annual_km": 1,
     },
 )
@@ -1042,8 +1042,8 @@ def ld_fc_storage_capacity():
     depends_on={
         "ld_fc_storage_capacity": 2,
         "h2_tank_cost": 1,
-        "h2_lhv": 1,
         "rt_battery_cost": 1,
+        "h2_lhv": 1,
     },
 )
 def ld_fc_storage_capex():
@@ -1099,8 +1099,8 @@ def ld_fossil_ef():
     depends_on={
         "diesel_price": 1,
         "ld_fossil_biodiesel_share": 2,
-        "diesel_lhv": 1,
         "biodiesel_consumer_price": 1,
+        "diesel_lhv": 1,
     },
 )
 def ld_fossil_fuel_cost():
@@ -1123,9 +1123,9 @@ def ld_fossil_fuel_cost():
         "ld_ice_engine_capex": 1,
         "ld_ice_storage_capex": 1,
         "ld_rest_of_vehicle_capex": 1,
+        "vehicle_insurance": 1,
         "ld_af": 1,
         "ld_scrappage_value": 1,
-        "vehicle_insurance": 1,
         "ld_annual_km": 1,
     },
 )
@@ -1191,7 +1191,7 @@ def ld_ice_om():
     units="€/km",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"ld_ice_om": 1, "ld_fossil_fuel_cost": 1, "ld_ice_energy_usage": 1},
+    depends_on={"ld_ice_om": 1, "ld_ice_energy_usage": 1, "ld_fossil_fuel_cost": 1},
 )
 def ld_ice_opex():
     return ld_ice_om() + ld_ice_energy_usage() * ld_fossil_fuel_cost()

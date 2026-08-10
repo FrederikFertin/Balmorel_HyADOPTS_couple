@@ -1,6 +1,6 @@
 """
 Module fertilizer_nh3
-Translated using PySD version 3.14.3
+Translated using PySD version 3.14.0
 """
 
 @component.add(
@@ -11,7 +11,7 @@ Translated using PySD version 3.14.3
     depends_on={"blue_nh3_cost": 1, "fertilizer_nh3_cost": 1},
 )
 def alternative_fertilizer_cost():
-    return float(np.minimum(blue_nh3_cost(), fertilizer_nh3_cost()))
+    return np.minimum(blue_nh3_cost(), fertilizer_nh3_cost())
 
 
 @component.add(
@@ -33,7 +33,10 @@ def blue_fertilizer_emissions():
     depends_on={"_integ_blue_nh3": 1},
     other_deps={
         "_integ_blue_nh3": {
-            "initial": {},
+            "initial": {
+                "blue_nh3_initial_share": 1,
+                "fertilizer_initial_sector_activity": 1,
+            },
             "step": {"blue_nh3_commissioning": 1, "blue_nh3_decommissioning": 1},
         }
     },
@@ -44,7 +47,7 @@ def blue_nh3():
 
 _integ_blue_nh3 = Integ(
     lambda: blue_nh3_commissioning() - blue_nh3_decommissioning(),
-    lambda: 0,
+    lambda: blue_nh3_initial_share() * fertilizer_initial_sector_activity(),
     "_integ_blue_nh3",
 )
 
@@ -68,10 +71,8 @@ def blue_nh3_commissioning():
     depends_on={"grey_nh3_cost": 1, "blue_nh3_cost": 2, "fertilizer_nh3_cost": 1},
 )
 def blue_nh3_competitiveness():
-    return float(
-        np.minimum(
-            grey_nh3_cost() / blue_nh3_cost(), fertilizer_nh3_cost() / blue_nh3_cost()
-        )
+    return np.minimum(
+        grey_nh3_cost() / blue_nh3_cost(), fertilizer_nh3_cost() / blue_nh3_cost()
     )
 
 
@@ -115,6 +116,13 @@ def blue_nh3_decommissioning():
 
 
 @component.add(
+    name="Blue NH3 initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def blue_nh3_initial_share():
+    return 0
+
+
+@component.add(
     name="Blue NH3 inno switch",
     units="Dmnl",
     comp_type="Auxiliary",
@@ -146,9 +154,7 @@ def blue_nh3_innovator_share():
     depends_on={"fertilizer_innovator_pipeline": 1, "blue_nh3_innovator_share": 1},
 )
 def blue_nh3_innovators():
-    return float(
-        np.maximum(0, fertilizer_innovator_pipeline() * blue_nh3_innovator_share())
-    )
+    return np.maximum(0, fertilizer_innovator_pipeline() * blue_nh3_innovator_share())
 
 
 @component.add(
@@ -159,9 +165,7 @@ def blue_nh3_innovators():
     depends_on={"fertilizer_investment_pipeline": 1, "blue_nh3_investment_share": 1},
 )
 def blue_nh3_investment():
-    return float(
-        np.maximum(0, fertilizer_investment_pipeline() * blue_nh3_investment_share())
-    )
+    return np.maximum(0, fertilizer_investment_pipeline() * blue_nh3_investment_share())
 
 
 @component.add(
@@ -185,8 +189,8 @@ def blue_nh3_investment_share():
 def blue_nh3_level():
     return (
         1
-        / (1 + float(np.exp(slope() * (1 - blue_nh3_competitiveness()))))
-        * float(np.maximum(0.1, blue_nh3_sector_share()))
+        / (1 + np.exp(slope() * (1 - blue_nh3_competitiveness())))
+        * np.maximum(0.1, blue_nh3_sector_share())
         + blue_nh3_competitiveness() * 0.001
     )
 
@@ -209,8 +213,8 @@ def blue_nh3_sector_share():
     comp_subtype="Normal",
     depends_on={
         "initial_fertilizer_emissions": 1,
-        "emissions_cap_lookup": 1,
         "time": 1,
+        "emissions_cap_lookup": 1,
     },
 )
 def fertilizer_allocated_emissions():
@@ -225,10 +229,10 @@ def fertilizer_allocated_emissions():
     depends_on={
         "blue_nh3_sector_share": 1,
         "blue_nh3_cost": 1,
-        "fertilizer_nh3_cost": 1,
         "green_nh3_sector_share": 1,
-        "grey_nh3_sector_share": 1,
+        "fertilizer_nh3_cost": 1,
         "grey_nh3_cost": 1,
+        "grey_nh3_sector_share": 1,
     },
 )
 def fertilizer_average_cost():
@@ -298,17 +302,15 @@ def fertilizer_construction_time():
     },
 )
 def fertilizer_continuous_investment():
-    return float(
-        np.maximum(
-            (
-                fertilizer_forecast_demand()
-                + sum_fertilizer_decommissioning()
-                + fertilizer_backlog() / fertilizer_construction_time() / 3
-                - sum_fertilizer_activity()
-            )
-            * (1 - innovators()),
-            0,
+    return np.maximum(
+        (
+            fertilizer_forecast_demand()
+            + sum_fertilizer_decommissioning()
+            + fertilizer_backlog() / fertilizer_construction_time() / 3
+            - sum_fertilizer_activity()
         )
+        * (1 - innovators()),
+        0,
     )
 
 
@@ -363,14 +365,14 @@ def fertilizer_emissions():
     depends_on={
         "fertilizer_excess_emissions": 1,
         "grey_nh3_ef": 1,
-        "ets": 1,
         "hard_regulation": 1,
+        "ets": 1,
     },
 )
 def fertilizer_excess_activity():
-    return float(
-        np.maximum(fertilizer_excess_emissions() / grey_nh3_ef() / 10**6, 0)
-    ) * float(np.minimum(hard_regulation() + ets(), 1))
+    return np.maximum(
+        fertilizer_excess_emissions() / grey_nh3_ef() / 10**6, 0
+    ) * np.minimum(hard_regulation() + ets(), 1)
 
 
 @component.add(
@@ -508,7 +510,10 @@ _hardcodedlookup_fertilizer_projected_demand = HardcodedLookups(
     depends_on={"_integ_green_nh3": 1},
     other_deps={
         "_integ_green_nh3": {
-            "initial": {},
+            "initial": {
+                "green_nh3_initial_share": 1,
+                "fertilizer_initial_sector_activity": 1,
+            },
             "step": {"green_nh3_commissioning": 1, "green_nh3_decommissioning": 1},
         }
     },
@@ -519,7 +524,7 @@ def green_nh3():
 
 _integ_green_nh3 = Integ(
     lambda: green_nh3_commissioning() - green_nh3_decommissioning(),
-    lambda: 0,
+    lambda: green_nh3_initial_share() * fertilizer_initial_sector_activity(),
     "_integ_green_nh3",
 )
 
@@ -579,11 +584,8 @@ _delayfixed_green_nh3_commissioning_subsidy_level = DelayFixed(
     depends_on={"blue_nh3_cost": 1, "fertilizer_nh3_cost": 2, "grey_nh3_cost": 1},
 )
 def green_nh3_competitiveness():
-    return float(
-        np.minimum(
-            blue_nh3_cost() / fertilizer_nh3_cost(),
-            grey_nh3_cost() / fertilizer_nh3_cost(),
-        )
+    return np.minimum(
+        blue_nh3_cost() / fertilizer_nh3_cost(), grey_nh3_cost() / fertilizer_nh3_cost()
     )
 
 
@@ -659,11 +661,11 @@ _delayfixed_green_nh3_decommissioning_subsidy_level = DelayFixed(
     depends_on={"_smooth_green_nh3_desired_investment": 1},
     other_deps={
         "_smooth_green_nh3_desired_investment": {
-            "initial": {"green_nh3_level": 2, "blue_nh3_level": 1, "grey_nh3_level": 1},
+            "initial": {"green_nh3_level": 2, "grey_nh3_level": 1, "blue_nh3_level": 1},
             "step": {
                 "green_nh3_level": 2,
-                "blue_nh3_level": 1,
                 "grey_nh3_level": 1,
+                "blue_nh3_level": 1,
                 "hba_stabilizer": 1,
             },
         }
@@ -705,6 +707,13 @@ def green_nh3_hba_volume():
 
 
 @component.add(
+    name="Green NH3 initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def green_nh3_initial_share():
+    return 0
+
+
+@component.add(
     name="Green NH3 inno switch",
     units="Dmnl",
     comp_type="Auxiliary",
@@ -736,9 +745,7 @@ def green_nh3_innovator_share():
     depends_on={"fertilizer_innovator_pipeline": 1, "green_nh3_innovator_share": 1},
 )
 def green_nh3_innovators():
-    return float(
-        np.maximum(0, fertilizer_innovator_pipeline() * green_nh3_innovator_share())
-    )
+    return np.maximum(0, fertilizer_innovator_pipeline() * green_nh3_innovator_share())
 
 
 @component.add(
@@ -749,8 +756,8 @@ def green_nh3_innovators():
     depends_on={"fertilizer_investment_pipeline": 1, "green_nh3_investment_share": 1},
 )
 def green_nh3_investment():
-    return float(
-        np.maximum(0, fertilizer_investment_pipeline() * green_nh3_investment_share())
+    return np.maximum(
+        0, fertilizer_investment_pipeline() * green_nh3_investment_share()
     )
 
 
@@ -788,8 +795,8 @@ def green_nh3_investment_share():
 def green_nh3_level():
     return (
         1
-        / (1 + float(np.exp(slope() * (1 - green_nh3_competitiveness()))))
-        * float(np.maximum(0.1, green_nh3_sector_share()))
+        / (1 + np.exp(slope() * (1 - green_nh3_competitiveness())))
+        * np.maximum(0.1, green_nh3_sector_share())
         + green_nh3_competitiveness() * 0.001
     )
 
@@ -856,7 +863,10 @@ def grey_fertilizer_emissions():
     depends_on={"_integ_grey_nh3": 1},
     other_deps={
         "_integ_grey_nh3": {
-            "initial": {"fertilizer_initial_sector_activity": 1},
+            "initial": {
+                "fertilizer_initial_sector_activity": 1,
+                "grey_nh3_initial_share": 1,
+            },
             "step": {
                 "grey_nh3_commissioning": 1,
                 "grey_nh3_decommissioning": 1,
@@ -873,7 +883,7 @@ _integ_grey_nh3 = Integ(
     lambda: grey_nh3_commissioning()
     - grey_nh3_decommissioning()
     - grey_nh3_economic_decommissioning(),
-    lambda: fertilizer_initial_sector_activity(),
+    lambda: fertilizer_initial_sector_activity() * grey_nh3_initial_share(),
     "_integ_grey_nh3",
 )
 
@@ -897,10 +907,8 @@ def grey_nh3_commissioning():
     depends_on={"blue_nh3_cost": 1, "grey_nh3_cost": 2, "fertilizer_nh3_cost": 1},
 )
 def grey_nh3_competitiveness():
-    return float(
-        np.minimum(
-            blue_nh3_cost() / grey_nh3_cost(), fertilizer_nh3_cost() / grey_nh3_cost()
-        )
+    return np.minimum(
+        blue_nh3_cost() / grey_nh3_cost(), fertilizer_nh3_cost() / grey_nh3_cost()
     )
 
 
@@ -965,9 +973,7 @@ def grey_nh3_cost_difference():
     },
 )
 def grey_nh3_decommissioning():
-    return float(
-        np.maximum(0, float(np.minimum(_smooth_grey_nh3_decommissioning(), grey_nh3())))
-    )
+    return np.maximum(0, np.minimum(_smooth_grey_nh3_decommissioning(), grey_nh3()))
 
 
 _smooth_grey_nh3_decommissioning = Smooth(
@@ -987,7 +993,11 @@ _smooth_grey_nh3_decommissioning = Smooth(
     depends_on={"_delayfixed_grey_nh3_delayed": 1},
     other_deps={
         "_delayfixed_grey_nh3_delayed": {
-            "initial": {"fertilizer_initial_sector_activity": 1, "smr_lifetime": 2},
+            "initial": {
+                "fertilizer_initial_sector_activity": 1,
+                "grey_nh3_initial_share": 1,
+                "smr_lifetime": 2,
+            },
             "step": {"grey_nh3_commissioning": 1},
         }
     },
@@ -999,7 +1009,9 @@ def grey_nh3_delayed():
 _delayfixed_grey_nh3_delayed = DelayFixed(
     lambda: grey_nh3_commissioning(),
     lambda: smr_lifetime(),
-    lambda: fertilizer_initial_sector_activity() / smr_lifetime(),
+    lambda: fertilizer_initial_sector_activity()
+    * grey_nh3_initial_share()
+    / smr_lifetime(),
     time_step,
     "_delayfixed_grey_nh3_delayed",
 )
@@ -1012,10 +1024,10 @@ _delayfixed_grey_nh3_delayed = DelayFixed(
     comp_subtype="Normal",
     depends_on={
         "grey_nh3_cost_difference": 2,
+        "intersec_decom": 1,
+        "slope_decom": 1,
         "grey_nh3": 1,
         "smr_lifetime": 1,
-        "slope_decom": 1,
-        "intersec_decom": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -1028,11 +1040,8 @@ def grey_nh3_economic_decommissioning():
                 1
                 / (
                     1
-                    + float(
-                        np.exp(
-                            -slope_decom()
-                            * (grey_nh3_cost_difference() - intersec_decom())
-                        )
+                    + np.exp(
+                        -slope_decom() * (grey_nh3_cost_difference() - intersec_decom())
                     )
                 )
             ),
@@ -1070,6 +1079,13 @@ _delayn_grey_nh3_economic_decommissioning_delayed = DelayN(
 
 
 @component.add(
+    name="Grey NH3 initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def grey_nh3_initial_share():
+    return 1
+
+
+@component.add(
     name="Grey NH3 Investment",
     units="MT NH3/Year",
     comp_type="Auxiliary",
@@ -1077,9 +1093,7 @@ _delayn_grey_nh3_economic_decommissioning_delayed = DelayN(
     depends_on={"fertilizer_investment_pipeline": 1, "grey_nh3_investment_share": 1},
 )
 def grey_nh3_investment():
-    return float(
-        np.maximum(0, fertilizer_investment_pipeline() * grey_nh3_investment_share())
-    )
+    return np.maximum(0, fertilizer_investment_pipeline() * grey_nh3_investment_share())
 
 
 @component.add(
@@ -1108,8 +1122,8 @@ def grey_nh3_investment_share():
 def grey_nh3_level():
     return (
         1
-        / (1 + float(np.exp(slope() * (1 - grey_nh3_competitiveness()))))
-        * float(np.maximum(0.1, grey_nh3_sector_share()))
+        / (1 + np.exp(slope() * (1 - grey_nh3_competitiveness())))
+        * np.maximum(0.1, grey_nh3_sector_share())
         * if_then_else(fertilizer_excess_activity() > 0, lambda: 0, lambda: 1)
         + grey_nh3_competitiveness() * 0.001
     )
@@ -1155,8 +1169,8 @@ _initial_initial_fertilizer_emissions = Initial(
     comp_subtype="Normal",
     depends_on={
         "fertilizer_h2_subsidy": 1,
-        "blue_nh3_level": 2,
         "grey_nh3_level": 2,
+        "blue_nh3_level": 2,
         "green_nh3_bid_share": 1,
         "green_nh3_level": 1,
     },
@@ -1177,7 +1191,7 @@ def nh3_equalizer():
     depends_on={"blue_nh3_inno_switch": 1, "green_nh3_inno_switch": 1},
 )
 def nh3_fertilizer_innovators():
-    return float(np.maximum(blue_nh3_inno_switch() + green_nh3_inno_switch(), 1))
+    return np.maximum(blue_nh3_inno_switch() + green_nh3_inno_switch(), 1)
 
 
 @component.add(
@@ -1309,8 +1323,8 @@ def sum_fertilizer_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "subsidized_green_nh3_investment": 1,
-        "fertilizer_h2_subsidy": 1,
         "green_h2_subsidy": 1,
+        "fertilizer_h2_subsidy": 1,
     },
 )
 def support_green_nh3():

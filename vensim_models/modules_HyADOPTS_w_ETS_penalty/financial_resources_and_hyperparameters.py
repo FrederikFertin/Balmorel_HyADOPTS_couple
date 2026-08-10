@@ -1,6 +1,6 @@
 """
 Module financial_resources_and_hyperparameters
-Translated using PySD version 3.14.3
+Translated using PySD version 3.14.0
 """
 
 @component.add(
@@ -68,9 +68,9 @@ _hardcodedlookup_biomass_price_lookup = HardcodedLookups(
     depends_on={
         "ets": 1,
         "_smooth_carbon_tax": 1,
-        "carbon_tax_lookup": 1,
-        "carbon_tax_sensitivity": 1,
         "time": 1,
+        "carbon_tax_sensitivity": 1,
+        "carbon_tax_lookup": 1,
     },
     other_deps={
         "_smooth_carbon_tax": {

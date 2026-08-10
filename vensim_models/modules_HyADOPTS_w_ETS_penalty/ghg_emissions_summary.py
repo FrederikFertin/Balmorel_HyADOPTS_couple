@@ -1,6 +1,6 @@
 """
 Module ghg_emissions_summary
-Translated using PySD version 3.14.3
+Translated using PySD version 3.14.0
 """
 
 @component.add(

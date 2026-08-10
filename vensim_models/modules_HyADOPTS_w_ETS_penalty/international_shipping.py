@@ -1,6 +1,6 @@
 """
 Module international_shipping
-Translated using PySD version 3.14.3
+Translated using PySD version 3.14.0
 """
 
 @component.add(
@@ -44,7 +44,7 @@ def eu_reference_value():
     depends_on={"_integ_hfo_is": 1},
     other_deps={
         "_integ_hfo_is": {
-            "initial": {"is_initial_sector_activity": 1},
+            "initial": {"is_initial_sector_activity": 1, "hfo_is_initial_share": 1},
             "step": {
                 "hfo_is_commissioning": 1,
                 "hfo_is_decommissioning": 1,
@@ -61,7 +61,7 @@ _integ_hfo_is = Integ(
     lambda: hfo_is_commissioning()
     - hfo_is_decommissioning()
     - hfo_is_economic_decommissioning(),
-    lambda: is_initial_sector_activity(),
+    lambda: is_initial_sector_activity() * hfo_is_initial_share(),
     "_integ_hfo_is",
 )
 
@@ -89,11 +89,9 @@ def hfo_is_commissioning():
     },
 )
 def hfo_is_competitiveness():
-    return float(
-        np.minimum(
-            nh3_containership_cost() / hfo_containership_cost(),
-            meoh_containership_cost() / hfo_containership_cost(),
-        )
+    return np.minimum(
+        nh3_containership_cost() / hfo_containership_cost(),
+        meoh_containership_cost() / hfo_containership_cost(),
     )
 
 
@@ -159,9 +157,7 @@ def hfo_is_cost_difference():
     },
 )
 def hfo_is_decommissioning():
-    return float(
-        np.maximum(0, float(np.minimum(_smooth_hfo_is_decommissioning(), hfo_is())))
-    )
+    return np.maximum(0, np.minimum(_smooth_hfo_is_decommissioning(), hfo_is()))
 
 
 _smooth_hfo_is_decommissioning = Smooth(
@@ -181,7 +177,11 @@ _smooth_hfo_is_decommissioning = Smooth(
     depends_on={"_delayfixed_hfo_is_delayed": 1},
     other_deps={
         "_delayfixed_hfo_is_delayed": {
-            "initial": {"is_initial_sector_activity": 1, "containership_lifetime": 2},
+            "initial": {
+                "is_initial_sector_activity": 1,
+                "hfo_is_initial_share": 1,
+                "containership_lifetime": 2,
+            },
             "step": {"hfo_is_commissioning": 1},
         }
     },
@@ -193,7 +193,9 @@ def hfo_is_delayed():
 _delayfixed_hfo_is_delayed = DelayFixed(
     lambda: hfo_is_commissioning(),
     lambda: containership_lifetime(),
-    lambda: is_initial_sector_activity() / containership_lifetime(),
+    lambda: is_initial_sector_activity()
+    * hfo_is_initial_share()
+    / containership_lifetime(),
     time_step,
     "_delayfixed_hfo_is_delayed",
 )
@@ -206,10 +208,10 @@ _delayfixed_hfo_is_delayed = DelayFixed(
     comp_subtype="Normal",
     depends_on={
         "hfo_is_cost_difference": 2,
+        "intersec_decom": 1,
         "containership_lifetime": 1,
         "hfo_is": 1,
         "slope_decom": 1,
-        "intersec_decom": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -222,11 +224,8 @@ def hfo_is_economic_decommissioning():
                 1
                 / (
                     1
-                    + float(
-                        np.exp(
-                            -slope_decom()
-                            * (hfo_is_cost_difference() - intersec_decom())
-                        )
+                    + np.exp(
+                        -slope_decom() * (hfo_is_cost_difference() - intersec_decom())
                     )
                 )
             ),
@@ -261,6 +260,11 @@ _delayn_hfo_is_economic_decommissioning_delayed = DelayN(
     time_step,
     "_delayn_hfo_is_economic_decommissioning_delayed",
 )
+
+
+@component.add(name="HFO IS initial share", comp_type="Constant", comp_subtype="Normal")
+def hfo_is_initial_share():
+    return 1
 
 
 @component.add(
@@ -300,8 +304,8 @@ def hfo_is_investment_share():
 def hfo_is_level():
     return (
         1
-        / (1 + float(np.exp(slope() * (1 - hfo_is_competitiveness()))))
-        * float(np.maximum(0.1, hfo_is_sector_share()))
+        / (1 + np.exp(slope() * (1 - hfo_is_competitiveness())))
+        * np.maximum(0.1, hfo_is_sector_share())
         * if_then_else(is_excess_activity() > 0, lambda: 0, lambda: 1)
         + hfo_is_competitiveness() * 0.001
     )
@@ -499,17 +503,15 @@ _integ_is_backlog = Integ(
     },
 )
 def is_continuous_investment():
-    return float(
-        np.maximum(
-            (
-                is_forecast_demand()
-                + sum_is_decommissioning()
-                + is_backlog() / containership_construction_time() / 3
-                - sum_is_activity()
-            )
-            * (1 - innovators()),
-            0,
+    return np.maximum(
+        (
+            is_forecast_demand()
+            + sum_is_decommissioning()
+            + is_backlog() / containership_construction_time() / 3
+            - sum_is_activity()
         )
+        * (1 - innovators()),
+        0,
     )
 
 
@@ -518,7 +520,7 @@ def is_continuous_investment():
     units="GWh",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"fuel_use_index": 1, "is_projected_demand": 1, "time": 1},
+    depends_on={"fuel_use_index": 1, "time": 1, "is_projected_demand": 1},
 )
 def is_current_demand():
     return fuel_use_index() * is_projected_demand(time())
@@ -542,11 +544,11 @@ def is_effective_cost():
     comp_subtype="Normal",
     depends_on={
         "meoh_is_h2_subsidy": 1,
-        "nh3_is_h2_subsidy": 2,
-        "nh3_is_bid_share": 2,
         "meoh_is_bid_share": 2,
-        "nh3_is_level": 2,
+        "nh3_is_h2_subsidy": 2,
         "hfo_is_level": 4,
+        "nh3_is_level": 2,
+        "nh3_is_bid_share": 2,
         "meoh_is_level": 2,
     },
 )
@@ -659,7 +661,7 @@ def is_innovator_pipeline():
     depends_on={"meoh_is_inno_switch": 1, "nh3_is_inno_switch": 1},
 )
 def is_innovators():
-    return float(np.maximum(meoh_is_inno_switch() + nh3_is_inno_switch(), 1))
+    return np.maximum(meoh_is_inno_switch() + nh3_is_inno_switch(), 1)
 
 
 @component.add(
@@ -828,9 +830,9 @@ _hardcodedlookup_is_projected_demand = HardcodedLookups(
     comp_subtype="Normal",
     depends_on={
         "hfo_containership_cost": 1,
-        "meoh_ship_capex": 1,
-        "containership_opex": 1,
         "ship_engine_af": 1,
+        "containership_opex": 1,
+        "meoh_ship_capex": 1,
         "yearly_containership_consumption": 1,
         "biomeoh_cost_without_h2": 1,
         "biomeoh_h2_usage": 1,
@@ -863,7 +865,7 @@ def meoh_containership_h2_wtp():
     depends_on={"_integ_meoh_is": 1},
     other_deps={
         "_integ_meoh_is": {
-            "initial": {},
+            "initial": {"meoh_is_initial_share": 1, "is_initial_sector_activity": 1},
             "step": {"meoh_is_commissioning": 1, "meoh_is_decommissioning": 1},
         }
     },
@@ -874,7 +876,7 @@ def meoh_is():
 
 _integ_meoh_is = Integ(
     lambda: meoh_is_commissioning() - meoh_is_decommissioning(),
-    lambda: 0,
+    lambda: meoh_is_initial_share() * is_initial_sector_activity(),
     "_integ_meoh_is",
 )
 
@@ -938,11 +940,9 @@ _delayfixed_meoh_is_commissioning_subsidy_level = DelayFixed(
     },
 )
 def meoh_is_competitiveness():
-    return float(
-        np.minimum(
-            nh3_containership_cost() / meoh_containership_cost(),
-            hfo_containership_cost() / meoh_containership_cost(),
-        )
+    return np.minimum(
+        nh3_containership_cost() / meoh_containership_cost(),
+        hfo_containership_cost() / meoh_containership_cost(),
     )
 
 
@@ -1018,8 +1018,8 @@ _delayfixed_meoh_is_decommissioning_subsidy_level = DelayFixed(
     depends_on={"_smooth_meoh_is_desired_investment": 1},
     other_deps={
         "_smooth_meoh_is_desired_investment": {
-            "initial": {"meoh_is_level": 2, "hfo_is_level": 1, "nh3_is_level": 1},
-            "step": {"meoh_is_level": 2, "hfo_is_level": 1, "nh3_is_level": 1},
+            "initial": {"meoh_is_level": 2, "nh3_is_level": 1, "hfo_is_level": 1},
+            "step": {"meoh_is_level": 2, "nh3_is_level": 1, "hfo_is_level": 1},
         }
     },
 )
@@ -1056,6 +1056,13 @@ def meoh_is_hba_volume():
         / biomeoh_h2_usage()
         * meoh_is_bid_share()
     )
+
+
+@component.add(
+    name="MeOH IS initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def meoh_is_initial_share():
+    return 0
 
 
 @component.add(
@@ -1134,8 +1141,8 @@ def meoh_is_investment_share():
 def meoh_is_level():
     return (
         1
-        / (1 + float(np.exp(slope() * (1 - meoh_is_competitiveness()))))
-        * float(np.maximum(0.1, meoh_is_sector_share()))
+        / (1 + np.exp(slope() * (1 - meoh_is_competitiveness())))
+        * np.maximum(0.1, meoh_is_sector_share())
         + meoh_is_competitiveness() * 0.001
     )
 
@@ -1163,8 +1170,8 @@ def meoh_is_sector_share():
             "step": {
                 "meoh_is_commissioning_subsidy_level": 1,
                 "subsidized_meoh_is_commissioning": 1,
-                "meoh_is_decommissioning_subsidy_level": 1,
                 "subsidized_meoh_is_decommissioning": 1,
+                "meoh_is_decommissioning_subsidy_level": 1,
             },
         }
     },
@@ -1189,7 +1196,7 @@ _integ_meoh_is_subsidy_cost = Integ(
     depends_on={"meoh_containership_cost": 1, "nh3_containership_cost": 1},
 )
 def min_green_containership_cost():
-    return float(np.minimum(meoh_containership_cost(), nh3_containership_cost()))
+    return np.minimum(meoh_containership_cost(), nh3_containership_cost())
 
 
 @component.add(
@@ -1199,9 +1206,9 @@ def min_green_containership_cost():
     comp_subtype="Normal",
     depends_on={
         "hfo_containership_cost": 1,
+        "nh3_ship_capex": 1,
         "ship_engine_af": 1,
         "containership_opex": 1,
-        "nh3_ship_capex": 1,
         "yearly_containership_consumption": 1,
         "green_nh3_cost_without_h2": 1,
         "nh3_h2_usage": 1,
@@ -1234,7 +1241,7 @@ def nh3_containership_h2_wtp():
     depends_on={"_integ_nh3_is": 1},
     other_deps={
         "_integ_nh3_is": {
-            "initial": {},
+            "initial": {"is_initial_sector_activity": 1, "nh3_is_initial_share": 1},
             "step": {"nh3_is_commissioning": 1, "nh3_is_decommissioning": 1},
         }
     },
@@ -1245,7 +1252,7 @@ def nh3_is():
 
 _integ_nh3_is = Integ(
     lambda: nh3_is_commissioning() - nh3_is_decommissioning(),
-    lambda: 0,
+    lambda: is_initial_sector_activity() * nh3_is_initial_share(),
     "_integ_nh3_is",
 )
 
@@ -1309,11 +1316,9 @@ _delayfixed_nh3_is_commissioning_subsidy_level = DelayFixed(
     },
 )
 def nh3_is_competitiveness():
-    return float(
-        np.minimum(
-            hfo_containership_cost() / nh3_containership_cost(),
-            meoh_containership_cost() / nh3_containership_cost(),
-        )
+    return np.minimum(
+        hfo_containership_cost() / nh3_containership_cost(),
+        meoh_containership_cost() / nh3_containership_cost(),
     )
 
 
@@ -1429,6 +1434,11 @@ def nh3_is_hba_volume():
     )
 
 
+@component.add(name="NH3 IS initial share", comp_type="Constant", comp_subtype="Normal")
+def nh3_is_initial_share():
+    return 0
+
+
 @component.add(
     name="NH3 IS inno switch",
     units="Dmnl",
@@ -1483,8 +1493,8 @@ def nh3_is_investment():
     depends_on={
         "nh3_is_h2_subsidy": 1,
         "nh3_is_bid_share": 1,
-        "is_equalizer": 1,
         "nh3_is_level": 1,
+        "is_equalizer": 1,
     },
 )
 def nh3_is_investment_share():
@@ -1505,8 +1515,8 @@ def nh3_is_investment_share():
 def nh3_is_level():
     return (
         1
-        / (1 + float(np.exp(slope() * (1 - nh3_is_competitiveness()))))
-        * float(np.maximum(0.1, nh3_is_sector_share()))
+        / (1 + np.exp(slope() * (1 - nh3_is_competitiveness())))
+        * np.maximum(0.1, nh3_is_sector_share())
         + nh3_is_competitiveness() * 0.001
     )
 
@@ -1559,9 +1569,9 @@ _integ_nh3_is_subsidy_cost = Integ(
     comp_subtype="Normal",
     depends_on={
         "eu_reference_value": 1,
-        "hard_regulation": 1,
         "shipping_relative_emissions_reduction_lookup": 1,
         "time": 1,
+        "hard_regulation": 1,
     },
 )
 def shipping_current_emissions_cap():
@@ -1804,8 +1814,8 @@ def sum_is_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "subsidized_meoh_is_investment": 1,
-        "green_h2_subsidy": 1,
         "meoh_is_h2_subsidy": 1,
+        "green_h2_subsidy": 1,
     },
 )
 def support_meoh_is():

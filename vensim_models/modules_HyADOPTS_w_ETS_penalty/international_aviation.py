@@ -1,6 +1,6 @@
 """
 Module international_aviation
-Translated using PySD version 3.14.3
+Translated using PySD version 3.14.0
 """
 
 @component.add(
@@ -11,7 +11,7 @@ Translated using PySD version 3.14.3
     depends_on={"biokero_cost": 1, "synkero_cost": 1},
 )
 def alternative_jetfuel_cost():
-    return float(np.minimum(biokero_cost(), synkero_cost()))
+    return np.minimum(biokero_cost(), synkero_cost())
 
 
 @component.add(
@@ -33,7 +33,7 @@ def aviation_excess_activity():
     depends_on={"_integ_biokero_ia": 1},
     other_deps={
         "_integ_biokero_ia": {
-            "initial": {},
+            "initial": {"ia_initial_sector_activity": 1, "biokero_ia_initial_share": 1},
             "step": {"biokero_ia_commissioning": 1, "biokero_ia_decommissioning": 1},
         }
     },
@@ -44,7 +44,7 @@ def biokero_ia():
 
 _integ_biokero_ia = Integ(
     lambda: biokero_ia_commissioning() - biokero_ia_decommissioning(),
-    lambda: 0,
+    lambda: ia_initial_sector_activity() * biokero_ia_initial_share(),
     "_integ_biokero_ia",
 )
 
@@ -104,9 +104,7 @@ _delayfixed_biokero_ia_commissioning_subsidy_level = DelayFixed(
     depends_on={"synkero_cost": 1, "biokero_cost": 2, "jetfuel_cost": 1},
 )
 def biokero_ia_competitiveness():
-    return float(
-        np.minimum(synkero_cost() / biokero_cost(), jetfuel_cost() / biokero_cost())
-    )
+    return np.minimum(synkero_cost() / biokero_cost(), jetfuel_cost() / biokero_cost())
 
 
 @component.add(
@@ -255,6 +253,13 @@ def biokero_ia_hba_volume():
 
 
 @component.add(
+    name="BioKero IA initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def biokero_ia_initial_share():
+    return 0
+
+
+@component.add(
     name="BioKero IA inno switch",
     units="Dmnl",
     comp_type="Auxiliary",
@@ -341,8 +346,8 @@ def biokero_ia_investment_share():
 def biokero_ia_level():
     return (
         1
-        / (1 + float(np.exp(slope() * (1 - biokero_ia_competitiveness()))))
-        * float(np.maximum(0.1, biokero_ia_sector_share()))
+        / (1 + np.exp(slope() * (1 - biokero_ia_competitiveness())))
+        * np.maximum(0.1, biokero_ia_sector_share())
         + biokero_ia_competitiveness() * 0.001
     )
 
@@ -395,7 +400,7 @@ _integ_biokero_ia_subsidy_cost = Integ(
     units="tCO2",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"initial_ia_emissions": 1, "emissions_cap_lookup": 1, "time": 1},
+    depends_on={"initial_ia_emissions": 1, "time": 1, "emissions_cap_lookup": 1},
 )
 def ia_allocated_emissions():
     return initial_ia_emissions() * emissions_cap_lookup(time())
@@ -433,26 +438,24 @@ _integ_ia_backlog = Integ(
     depends_on={
         "ia_forecast_demand": 1,
         "sum_ia_decommissioning": 1,
-        "ia_backlog": 1,
         "ia_fuel_switch_time": 1,
+        "ia_backlog": 1,
         "sum_ia_activity": 1,
         "sum_aviation_extra_investment": 1,
         "innovators": 1,
     },
 )
 def ia_continuous_investment():
-    return float(
-        np.maximum(
-            (
-                ia_forecast_demand()
-                + sum_ia_decommissioning()
-                + ia_backlog() / ia_fuel_switch_time() / 3
-                - sum_ia_activity()
-                - sum_aviation_extra_investment()
-            )
-            * (1 - innovators()),
-            0,
+    return np.maximum(
+        (
+            ia_forecast_demand()
+            + sum_ia_decommissioning()
+            + ia_backlog() / ia_fuel_switch_time() / 3
+            - sum_ia_activity()
+            - sum_aviation_extra_investment()
         )
+        * (1 - innovators()),
+        0,
     )
 
 
@@ -485,10 +488,10 @@ def ia_effective_cost():
     comp_subtype="Normal",
     depends_on={
         "biokero_h2_subsidy": 1,
-        "biokero_ia_bid_share": 2,
-        "synkero_h2_subsidy": 2,
         "jetfuel_ia_level": 4,
+        "biokero_ia_bid_share": 2,
         "synkero_ia_bid_share": 2,
+        "synkero_h2_subsidy": 2,
         "synkero_ia_level": 2,
         "biokero_ia_level": 2,
     },
@@ -600,7 +603,7 @@ def ia_innovator_pipeline():
     depends_on={"biokero_ia_inno_switch": 1, "synkero_ia_inno_switch": 1},
 )
 def ia_innovators():
-    return float(np.maximum(biokero_ia_inno_switch() + synkero_ia_inno_switch(), 1))
+    return np.maximum(biokero_ia_inno_switch() + synkero_ia_inno_switch(), 1)
 
 
 @component.add(
@@ -792,8 +795,8 @@ _initial_initial_ia_emissions = Initial(
     depends_on={
         "biokero_ia_sector_share": 1,
         "biokero_cost": 1,
-        "jetfuel_cost": 1,
         "jetfuel_ia_sector_share": 1,
+        "jetfuel_cost": 1,
         "synkero_ia_sector_share": 1,
         "synkero_cost": 1,
     },
@@ -900,7 +903,7 @@ def international_aviation_synkero_hydrogen_demand():
 )
 def jetfuel_co2_wtp():
     return (
-        float(np.minimum(biokero_cost(), synkero_cost())) - jetfuel_cost_wo_co2()
+        np.minimum(biokero_cost(), synkero_cost()) - jetfuel_cost_wo_co2()
     ) / jetfuel_emission_factor()
 
 
@@ -922,7 +925,7 @@ def jetfuel_cost_difference():
     depends_on={"jetfuel_ia_sector_share": 1, "saf_min_share": 1},
 )
 def jetfuel_excess_share():
-    return float(np.maximum(0, jetfuel_ia_sector_share() - (1 - saf_min_share())))
+    return np.maximum(0, jetfuel_ia_sector_share() - (1 - saf_min_share()))
 
 
 @component.add(
@@ -933,7 +936,7 @@ def jetfuel_excess_share():
     depends_on={"_integ_jetfuel_ia": 1},
     other_deps={
         "_integ_jetfuel_ia": {
-            "initial": {"ia_initial_sector_activity": 1},
+            "initial": {"ia_initial_sector_activity": 1, "jetfuel_ia_initial_share": 1},
             "step": {
                 "jetfuel_ia_commissioning": 1,
                 "jetfuel_ia_decommissioning": 1,
@@ -950,7 +953,7 @@ _integ_jetfuel_ia = Integ(
     lambda: jetfuel_ia_commissioning()
     - jetfuel_ia_decommissioning()
     - jetfuel_ia_economic_decommissioning(),
-    lambda: ia_initial_sector_activity(),
+    lambda: ia_initial_sector_activity() * jetfuel_ia_initial_share(),
     "_integ_jetfuel_ia",
 )
 
@@ -974,9 +977,7 @@ def jetfuel_ia_commissioning():
     depends_on={"synkero_cost": 1, "jetfuel_cost": 2, "biokero_cost": 1},
 )
 def jetfuel_ia_competitiveness():
-    return float(
-        np.minimum(synkero_cost() / jetfuel_cost(), biokero_cost() / jetfuel_cost())
-    )
+    return np.minimum(synkero_cost() / jetfuel_cost(), biokero_cost() / jetfuel_cost())
 
 
 @component.add(
@@ -1030,11 +1031,7 @@ _integ_jetfuel_ia_construction = Integ(
     },
 )
 def jetfuel_ia_decommissioning():
-    return float(
-        np.maximum(
-            0, float(np.minimum(_smooth_jetfuel_ia_decommissioning(), jetfuel_ia()))
-        )
-    )
+    return np.maximum(0, np.minimum(_smooth_jetfuel_ia_decommissioning(), jetfuel_ia()))
 
 
 _smooth_jetfuel_ia_decommissioning = Smooth(
@@ -1054,7 +1051,11 @@ _smooth_jetfuel_ia_decommissioning = Smooth(
     depends_on={"_delayfixed_jetfuel_ia_delayed": 1},
     other_deps={
         "_delayfixed_jetfuel_ia_delayed": {
-            "initial": {"ia_initial_sector_activity": 1, "jetfuel_lockin_period": 2},
+            "initial": {
+                "ia_initial_sector_activity": 1,
+                "jetfuel_ia_initial_share": 1,
+                "jetfuel_lockin_period": 2,
+            },
             "step": {"jetfuel_ia_commissioning": 1},
         }
     },
@@ -1066,7 +1067,9 @@ def jetfuel_ia_delayed():
 _delayfixed_jetfuel_ia_delayed = DelayFixed(
     lambda: jetfuel_ia_commissioning(),
     lambda: jetfuel_lockin_period(),
-    lambda: ia_initial_sector_activity() / jetfuel_lockin_period(),
+    lambda: ia_initial_sector_activity()
+    * jetfuel_ia_initial_share()
+    / jetfuel_lockin_period(),
     time_step,
     "_delayfixed_jetfuel_ia_delayed",
 )
@@ -1079,10 +1082,10 @@ _delayfixed_jetfuel_ia_delayed = DelayFixed(
     comp_subtype="Normal",
     depends_on={
         "jetfuel_cost_difference": 2,
-        "jetfuel_lockin_period": 1,
-        "jetfuel_ia": 1,
-        "slope_decom": 1,
         "intersec_decom": 1,
+        "jetfuel_ia": 1,
+        "jetfuel_lockin_period": 1,
+        "slope_decom": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -1095,11 +1098,8 @@ def jetfuel_ia_economic_decommissioning():
                 1
                 / (
                     1
-                    + float(
-                        np.exp(
-                            -slope_decom()
-                            * (jetfuel_cost_difference() - intersec_decom())
-                        )
+                    + np.exp(
+                        -slope_decom() * (jetfuel_cost_difference() - intersec_decom())
                     )
                 )
             ),
@@ -1134,6 +1134,13 @@ _delayn_jetfuel_ia_economic_decommissioning_delayed = DelayN(
     time_step,
     "_delayn_jetfuel_ia_economic_decommissioning_delayed",
 )
+
+
+@component.add(
+    name="Jetfuel IA initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def jetfuel_ia_initial_share():
+    return 1
 
 
 @component.add(
@@ -1173,8 +1180,8 @@ def jetfuel_ia_investment_share():
 def jetfuel_ia_level():
     return (
         1
-        / (1 + float(np.exp(slope() * (1 - jetfuel_ia_competitiveness()))))
-        * float(np.maximum(0.1, jetfuel_ia_sector_share()))
+        / (1 + np.exp(slope() * (1 - jetfuel_ia_competitiveness())))
+        * np.maximum(0.1, jetfuel_ia_sector_share())
         * if_then_else(aviation_excess_activity() > 0, lambda: 0, lambda: 1)
         + jetfuel_ia_competitiveness() * 0.001
     )
@@ -1241,9 +1248,7 @@ _hardcodedlookup_saf_min_share_lookup = HardcodedLookups(
     depends_on={"saf_min_share": 1, "saf_sector_share": 1, "synsaf_missing_share": 1},
 )
 def saf_missing_share():
-    return float(
-        np.maximum(saf_min_share() - saf_sector_share() - synsaf_missing_share(), 0)
-    )
+    return np.maximum(saf_min_share() - saf_sector_share() - synsaf_missing_share(), 0)
 
 
 @component.add(
@@ -1480,8 +1485,8 @@ def support_biokero_ia():
     comp_subtype="Normal",
     depends_on={
         "subsidized_synkero_ia_investment": 1,
-        "green_h2_subsidy": 1,
         "synkero_h2_subsidy": 1,
+        "green_h2_subsidy": 1,
         "jetfuel_lockin_period": 1,
     },
 )
@@ -1501,7 +1506,7 @@ def support_synkero_ia():
     depends_on={"_integ_synkero_ia": 1},
     other_deps={
         "_integ_synkero_ia": {
-            "initial": {},
+            "initial": {"synkero_ia_initial_share": 1, "ia_initial_sector_activity": 1},
             "step": {"synkero_ia_commissioning": 1, "synkero_ia_decommissioning": 1},
         }
     },
@@ -1512,7 +1517,7 @@ def synkero_ia():
 
 _integ_synkero_ia = Integ(
     lambda: synkero_ia_commissioning() - synkero_ia_decommissioning(),
-    lambda: 0,
+    lambda: synkero_ia_initial_share() * ia_initial_sector_activity(),
     "_integ_synkero_ia",
 )
 
@@ -1572,9 +1577,7 @@ _delayfixed_synkero_ia_commissioning_subsidy_level = DelayFixed(
     depends_on={"jetfuel_cost": 1, "synkero_cost": 2, "biokero_cost": 1},
 )
 def synkero_ia_competitiveness():
-    return float(
-        np.minimum(jetfuel_cost() / synkero_cost(), biokero_cost() / synkero_cost())
-    )
+    return np.minimum(jetfuel_cost() / synkero_cost(), biokero_cost() / synkero_cost())
 
 
 @component.add(
@@ -1718,6 +1721,13 @@ def synkero_ia_hba_volume():
 
 
 @component.add(
+    name="SynKero IA initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def synkero_ia_initial_share():
+    return 0
+
+
+@component.add(
     name="SynKero IA inno switch",
     units="Dmnl",
     comp_type="Auxiliary",
@@ -1804,8 +1814,8 @@ def synkero_ia_investment_share():
 def synkero_ia_level():
     return (
         1
-        / (1 + float(np.exp(slope() * (1 - synkero_ia_competitiveness()))))
-        * float(np.maximum(0.1, synkero_ia_sector_share()))
+        / (1 + np.exp(slope() * (1 - synkero_ia_competitiveness())))
+        * np.maximum(0.1, synkero_ia_sector_share())
         + synkero_ia_competitiveness() * 0.001
     )
 
@@ -1893,4 +1903,4 @@ _hardcodedlookup_synsaf_min_share_lookup = HardcodedLookups(
     depends_on={"synsaf_min_share": 1, "synkero_ia_sector_share": 1},
 )
 def synsaf_missing_share():
-    return float(np.maximum(synsaf_min_share() - synkero_ia_sector_share(), 0))
+    return np.maximum(synsaf_min_share() - synkero_ia_sector_share(), 0)

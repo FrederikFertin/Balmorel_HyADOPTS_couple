@@ -1,6 +1,6 @@
 """
 Module industrial_ht_heat
-Translated using PySD version 3.14.3
+Translated using PySD version 3.14.0
 """
 
 @component.add(
@@ -11,9 +11,7 @@ Translated using PySD version 3.14.3
     depends_on={"biogas_cost": 1, "blue_ng_cost": 1, "nm_h2_gj_cost": 1},
 )
 def alternative_ht_cost():
-    return float(
-        np.minimum(biogas_cost(), float(np.minimum(blue_ng_cost(), nm_h2_gj_cost())))
-    )
+    return np.minimum(biogas_cost(), np.minimum(blue_ng_cost(), nm_h2_gj_cost()))
 
 
 @component.add(
@@ -35,7 +33,10 @@ def biogas_decommissioning():
     depends_on={"_integ_biogas_nm": 1},
     other_deps={
         "_integ_biogas_nm": {
-            "initial": {},
+            "initial": {
+                "high_temperature_initial_sector_activity": 1,
+                "biogas_nm_initial_share": 1,
+            },
             "step": {"biogas_nm_commissioning": 1, "biogas_decommissioning": 1},
         }
     },
@@ -46,7 +47,7 @@ def biogas_nm():
 
 _integ_biogas_nm = Integ(
     lambda: biogas_nm_commissioning() - biogas_decommissioning(),
-    lambda: 0,
+    lambda: high_temperature_initial_sector_activity() * biogas_nm_initial_share(),
     "_integ_biogas_nm",
 )
 
@@ -74,15 +75,9 @@ def biogas_nm_commissioning():
     },
 )
 def biogas_nm_competitiveness():
-    return float(
-        np.minimum(
-            float(
-                np.minimum(
-                    blue_ng_cost() / biogas_cost(), nm_h2_gj_cost() / biogas_cost()
-                )
-            ),
-            grey_ng_cost() / biogas_cost(),
-        )
+    return np.minimum(
+        np.minimum(blue_ng_cost() / biogas_cost(), nm_h2_gj_cost() / biogas_cost()),
+        grey_ng_cost() / biogas_cost(),
     )
 
 
@@ -112,6 +107,13 @@ _integ_biogas_nm_construction = Integ(
     lambda: 0,
     "_integ_biogas_nm_construction",
 )
+
+
+@component.add(
+    name="Biogas NM initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def biogas_nm_initial_share():
+    return 0
 
 
 @component.add(
@@ -189,8 +191,8 @@ def biogas_nm_investment_share():
 def biogas_nm_level():
     return (
         1
-        / (1 + float(np.exp(slope() * (1 - biogas_nm_competitiveness()))))
-        * float(np.maximum(0.1, biogas_nm_sector_share()))
+        / (1 + np.exp(slope() * (1 - biogas_nm_competitiveness())))
+        * np.maximum(0.1, biogas_nm_sector_share())
         + biogas_nm_competitiveness() * 0.001
     )
 
@@ -214,7 +216,10 @@ def biogas_nm_sector_share():
     depends_on={"_integ_blue_ng_nm": 1},
     other_deps={
         "_integ_blue_ng_nm": {
-            "initial": {},
+            "initial": {
+                "high_temperature_initial_sector_activity": 1,
+                "blue_ng_nm_initial_share": 1,
+            },
             "step": {"blue_ng_nm_commissioning": 1, "blue_ng_nm_decommissioning": 1},
         }
     },
@@ -225,7 +230,7 @@ def blue_ng_nm():
 
 _integ_blue_ng_nm = Integ(
     lambda: blue_ng_nm_commissioning() - blue_ng_nm_decommissioning(),
-    lambda: 0,
+    lambda: high_temperature_initial_sector_activity() * blue_ng_nm_initial_share(),
     "_integ_blue_ng_nm",
 )
 
@@ -245,11 +250,7 @@ _integ_blue_ng_nm = Integ(
 )
 def blue_ng_nm_co2_wtp():
     return (
-        float(
-            np.minimum(
-                float(np.minimum(biogas_cost(), nm_h2_gj_cost())), grey_ng_cost()
-            )
-        )
+        np.minimum(np.minimum(biogas_cost(), nm_h2_gj_cost()), grey_ng_cost())
         - blue_ng_cost_wo_co2()
     ) / blue_ng_nm_ef()
 
@@ -277,15 +278,9 @@ def blue_ng_nm_commissioning():
     },
 )
 def blue_ng_nm_competitiveness():
-    return float(
-        np.minimum(
-            float(
-                np.minimum(
-                    grey_ng_cost() / blue_ng_cost(), nm_h2_gj_cost() / blue_ng_cost()
-                )
-            ),
-            biogas_cost() / blue_ng_cost(),
-        )
+    return np.minimum(
+        np.minimum(grey_ng_cost() / blue_ng_cost(), nm_h2_gj_cost() / blue_ng_cost()),
+        biogas_cost() / blue_ng_cost(),
     )
 
 
@@ -350,6 +345,13 @@ def blue_ng_nm_ef():
 )
 def blue_ng_nm_emissions():
     return blue_ng_nm() * blue_ng_nm_ef()
+
+
+@component.add(
+    name="Blue NG NM initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def blue_ng_nm_initial_share():
+    return 0
 
 
 @component.add(
@@ -424,8 +426,8 @@ def blue_ng_nm_investment_share():
 def blue_ng_nm_level():
     return (
         1
-        / (1 + float(np.exp(slope() * (1 - blue_ng_nm_competitiveness()))))
-        * float(np.maximum(0.1, blue_nm_sector_share()))
+        / (1 + np.exp(slope() * (1 - blue_ng_nm_competitiveness())))
+        * np.maximum(0.1, blue_nm_sector_share())
         + blue_ng_nm_competitiveness() * 0.001
     )
 
@@ -459,7 +461,10 @@ def gas_lockin_period():
     depends_on={"_integ_grey_ng_nm": 1},
     other_deps={
         "_integ_grey_ng_nm": {
-            "initial": {"high_temperature_initial_sector_activity": 1},
+            "initial": {
+                "high_temperature_initial_sector_activity": 1,
+                "grey_ng_nm_initial_share": 1,
+            },
             "step": {
                 "grey_ng_nm_commissioning": 1,
                 "grey_ng_nm_decommissioning": 1,
@@ -476,7 +481,7 @@ _integ_grey_ng_nm = Integ(
     lambda: grey_ng_nm_commissioning()
     - grey_ng_nm_decommissioning()
     - grey_ng_nm_economic_decommissioning(),
-    lambda: high_temperature_initial_sector_activity(),
+    lambda: high_temperature_initial_sector_activity() * grey_ng_nm_initial_share(),
     "_integ_grey_ng_nm",
 )
 
@@ -496,11 +501,7 @@ _integ_grey_ng_nm = Integ(
 )
 def grey_ng_nm_co2_wtp():
     return (
-        float(
-            np.minimum(
-                float(np.minimum(biogas_cost(), nm_h2_gj_cost())), blue_ng_cost()
-            )
-        )
+        np.minimum(np.minimum(biogas_cost(), nm_h2_gj_cost()), blue_ng_cost())
         - gas_price()
     ) / grey_ng_nm_ef()
 
@@ -528,15 +529,9 @@ def grey_ng_nm_commissioning():
     },
 )
 def grey_ng_nm_competitiveness():
-    return float(
-        np.minimum(
-            float(
-                np.minimum(
-                    blue_ng_cost() / grey_ng_cost(), nm_h2_gj_cost() / grey_ng_cost()
-                )
-            ),
-            biogas_cost() / grey_ng_cost(),
-        )
+    return np.minimum(
+        np.minimum(blue_ng_cost() / grey_ng_cost(), nm_h2_gj_cost() / grey_ng_cost()),
+        biogas_cost() / grey_ng_cost(),
     )
 
 
@@ -601,11 +596,7 @@ def grey_ng_nm_cost_difference():
     },
 )
 def grey_ng_nm_decommissioning():
-    return float(
-        np.maximum(
-            0, float(np.minimum(_smooth_grey_ng_nm_decommissioning(), grey_ng_nm()))
-        )
-    )
+    return np.maximum(0, np.minimum(_smooth_grey_ng_nm_decommissioning(), grey_ng_nm()))
 
 
 _smooth_grey_ng_nm_decommissioning = Smooth(
@@ -627,6 +618,7 @@ _smooth_grey_ng_nm_decommissioning = Smooth(
         "_delayfixed_grey_ng_nm_delayed": {
             "initial": {
                 "high_temperature_initial_sector_activity": 1,
+                "grey_ng_nm_initial_share": 1,
                 "gas_lockin_period": 2,
             },
             "step": {"grey_ng_nm_commissioning": 1},
@@ -640,7 +632,9 @@ def grey_ng_nm_delayed():
 _delayfixed_grey_ng_nm_delayed = DelayFixed(
     lambda: grey_ng_nm_commissioning(),
     lambda: gas_lockin_period(),
-    lambda: high_temperature_initial_sector_activity() / gas_lockin_period(),
+    lambda: high_temperature_initial_sector_activity()
+    * grey_ng_nm_initial_share()
+    / gas_lockin_period(),
     time_step,
     "_delayfixed_grey_ng_nm_delayed",
 )
@@ -653,10 +647,10 @@ _delayfixed_grey_ng_nm_delayed = DelayFixed(
     comp_subtype="Normal",
     depends_on={
         "grey_ng_nm_cost_difference": 2,
+        "intersec_decom": 1,
         "gas_lockin_period": 1,
         "grey_ng_nm": 1,
         "slope_decom": 1,
-        "intersec_decom": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -669,11 +663,9 @@ def grey_ng_nm_economic_decommissioning():
                 1
                 / (
                     1
-                    + float(
-                        np.exp(
-                            -slope_decom()
-                            * (grey_ng_nm_cost_difference() - intersec_decom())
-                        )
+                    + np.exp(
+                        -slope_decom()
+                        * (grey_ng_nm_cost_difference() - intersec_decom())
                     )
                 )
             ),
@@ -733,6 +725,13 @@ def grey_ng_nm_emissions():
 
 
 @component.add(
+    name="Grey NG NM initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def grey_ng_nm_initial_share():
+    return 1
+
+
+@component.add(
     name="Grey NG NM Investment",
     units="GWh/Year",
     comp_type="Auxiliary",
@@ -771,8 +770,8 @@ def grey_ng_nm_investment_share():
 def grey_ng_nm_level():
     return (
         1
-        / (1 + float(np.exp(slope() * (1 - grey_ng_nm_competitiveness()))))
-        * float(np.maximum(0.1, grey_nm_sector_share()))
+        / (1 + np.exp(slope() * (1 - grey_ng_nm_competitiveness())))
+        * np.maximum(0.1, grey_nm_sector_share())
         * if_then_else(high_temperature_excess_activity() > 0, lambda: 0, lambda: 1)
         + grey_ng_nm_competitiveness() * 0.001
     )
@@ -797,7 +796,10 @@ def grey_nm_sector_share():
     depends_on={"_integ_h2_nm": 1},
     other_deps={
         "_integ_h2_nm": {
-            "initial": {},
+            "initial": {
+                "high_temperature_initial_sector_activity": 1,
+                "h2_nm_initial_share": 1,
+            },
             "step": {"h2_nm_commissioning": 1, "h2_nm_decommissioning": 1},
         }
     },
@@ -807,7 +809,9 @@ def h2_nm():
 
 
 _integ_h2_nm = Integ(
-    lambda: h2_nm_commissioning() - h2_nm_decommissioning(), lambda: 0, "_integ_h2_nm"
+    lambda: h2_nm_commissioning() - h2_nm_decommissioning(),
+    lambda: high_temperature_initial_sector_activity() * h2_nm_initial_share(),
+    "_integ_h2_nm",
 )
 
 
@@ -871,15 +875,9 @@ _delayfixed_h2_nm_commissioning_subsidy_level = DelayFixed(
     },
 )
 def h2_nm_competitiveness():
-    return float(
-        np.minimum(
-            float(
-                np.minimum(
-                    blue_ng_cost() / nm_h2_gj_cost(), grey_ng_cost() / nm_h2_gj_cost()
-                )
-            ),
-            biogas_cost() / nm_h2_gj_cost(),
-        )
+    return np.minimum(
+        np.minimum(blue_ng_cost() / nm_h2_gj_cost(), grey_ng_cost() / nm_h2_gj_cost()),
+        biogas_cost() / nm_h2_gj_cost(),
     )
 
 
@@ -957,15 +955,15 @@ _delayfixed_h2_nm_decommissioning_subsidy_level = DelayFixed(
         "_smooth_h2_nm_desired_investment": {
             "initial": {
                 "h2_nm_level": 2,
-                "biogas_nm_level": 1,
-                "grey_ng_nm_level": 1,
                 "blue_ng_nm_level": 1,
+                "grey_ng_nm_level": 1,
+                "biogas_nm_level": 1,
             },
             "step": {
                 "h2_nm_level": 2,
-                "biogas_nm_level": 1,
-                "grey_ng_nm_level": 1,
                 "blue_ng_nm_level": 1,
+                "grey_ng_nm_level": 1,
+                "biogas_nm_level": 1,
                 "hba_stabilizer": 1,
             },
         }
@@ -1001,6 +999,11 @@ def h2_nm_hba_volume():
     return (
         high_temperature_continuous_investment() * 1000 / h2_lhv() * h2_nm_bid_share()
     )
+
+
+@component.add(name="H2 NM initial share", comp_type="Constant", comp_subtype="Normal")
+def h2_nm_initial_share():
+    return 0
 
 
 @component.add(
@@ -1078,8 +1081,8 @@ def h2_nm_investment_share():
 def h2_nm_level():
     return (
         1
-        / (1 + float(np.exp(slope() * (1 - h2_nm_competitiveness()))))
-        * float(np.maximum(0.1, h2_nm_sector_share()))
+        / (1 + np.exp(slope() * (1 - h2_nm_competitiveness())))
+        * np.maximum(0.1, h2_nm_sector_share())
         + h2_nm_competitiveness() * 0.001
     )
 
@@ -1132,8 +1135,8 @@ _integ_h2_nm_subsidy_cost = Integ(
     comp_subtype="Normal",
     depends_on={
         "initial_high_temperature_emissions": 1,
-        "emissions_cap_lookup": 1,
         "time": 1,
+        "emissions_cap_lookup": 1,
     },
 )
 def high_temperature_allocated_emissions():
@@ -1150,10 +1153,10 @@ def high_temperature_allocated_emissions():
         "biogas_nm_sector_share": 1,
         "blue_ng_cost": 1,
         "blue_nm_sector_share": 1,
-        "grey_nm_sector_share": 1,
         "grey_ng_cost": 1,
-        "nm_h2_gj_cost": 1,
+        "grey_nm_sector_share": 1,
         "h2_nm_sector_share": 1,
+        "nm_h2_gj_cost": 1,
     },
 )
 def high_temperature_average_cost():
@@ -1220,26 +1223,24 @@ def high_temperature_construction_time():
     comp_subtype="Normal",
     depends_on={
         "high_temperature_forecast_demand": 1,
-        "sum_high_temperature_decommissioning": 1,
         "high_temperature_construction_time": 2,
+        "sum_high_temperature_decommissioning": 1,
         "high_temperature_backlog": 1,
         "sum_high_temperature_activity": 1,
         "innovators": 1,
     },
 )
 def high_temperature_continuous_investment():
-    return float(
-        np.maximum(
-            (
-                high_temperature_forecast_demand()
-                + sum_high_temperature_decommissioning()
-                * high_temperature_construction_time()
-                + high_temperature_backlog() / high_temperature_construction_time() / 3
-                - sum_high_temperature_activity()
-            )
-            * (1 - innovators()),
-            0,
+    return np.maximum(
+        (
+            high_temperature_forecast_demand()
+            + sum_high_temperature_decommissioning()
+            * high_temperature_construction_time()
+            + high_temperature_backlog() / high_temperature_construction_time() / 3
+            - sum_high_temperature_activity()
         )
+        * (1 - innovators()),
+        0,
     )
 
 
@@ -1281,7 +1282,7 @@ def high_temperature_emissions():
 )
 def high_temperature_excess_activity():
     return (
-        float(np.maximum(high_temperature_excess_emissions() / grey_ng_nm_ef(), 0))
+        np.maximum(high_temperature_excess_emissions() / grey_ng_nm_ef(), 0)
         * hard_regulation()
     )
 
@@ -1400,10 +1401,8 @@ def high_temperature_innovator_pipeline():
     },
 )
 def high_temperature_innovators():
-    return float(
-        np.maximum(
-            blue_ng_nm_inno_switch() + biogas_nm_inno_switch() + h2_nm_inno_switch(), 1
-        )
+    return np.maximum(
+        blue_ng_nm_inno_switch() + biogas_nm_inno_switch() + h2_nm_inno_switch(), 1
     )
 
 
@@ -1491,9 +1490,9 @@ _initial_initial_high_temperature_emissions = Initial(
     comp_subtype="Normal",
     depends_on={
         "nm_h2_subsidy": 1,
-        "h2_nm_bid_share": 1,
-        "grey_ng_nm_level": 2,
         "blue_ng_nm_level": 2,
+        "grey_ng_nm_level": 2,
+        "h2_nm_bid_share": 1,
         "biogas_nm_level": 2,
         "h2_nm_level": 1,
     },
