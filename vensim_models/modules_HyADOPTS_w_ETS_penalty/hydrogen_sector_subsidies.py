@@ -46,8 +46,8 @@ def biokero_h2_cost():
         "domestic_aviation_subsidy_ytd": 1,
         "international_aviation_subsidy_ytd": 1,
         "biokero_h2_subsidy_limit": 1,
-        "time": 1,
         "biokero_h2_subsidy_length": 1,
+        "time": 1,
         "biokero_h2_subsidy_size": 1,
     },
 )
@@ -150,8 +150,8 @@ def biomeoh_h2_cost():
     depends_on={
         "meoh_subsidy_ytd": 1,
         "biomeoh_h2_subsidy_limit": 1,
-        "time": 1,
         "biomeoh_h2_subsidy_length": 1,
+        "time": 1,
         "biomeoh_h2_subsidy_size": 1,
     },
 )
@@ -253,9 +253,9 @@ def bionaphtha_h2_cost():
     depends_on={
         "naphtha_subsidy_ytd": 1,
         "bionaphtha_h2_subsidy_limit": 1,
-        "bionaphtha_h2_subsidy_size": 1,
         "time": 1,
         "bionaphtha_h2_subsidy_length": 1,
+        "bionaphtha_h2_subsidy_size": 1,
     },
 )
 def bionaphtha_h2_subsidy():
@@ -407,9 +407,9 @@ def emeoh_h2_cost():
     depends_on={
         "meoh_subsidy_ytd": 1,
         "emeoh_h2_subsidy_limit": 1,
+        "time": 1,
         "emeoh_h2_subsidy_length": 1,
         "emeoh_h2_subsidy_size": 1,
-        "time": 1,
     },
 )
 def emeoh_h2_subsidy():
@@ -512,6 +512,7 @@ def fertilizer_h2_cost():
         "fertilizer_h2_subsidy_limit": 1,
         "time": 1,
         "fertilizer_h2_subsidy_length": 1,
+        "time": 1,
         "fertilizer_h2_subsidy_size": 1,
     },
 )
@@ -819,8 +820,8 @@ def hd_fcev_h2_cost():
         "heavy_duty_subsidy_ytd": 1,
         "hd_fcev_h2_subsidy_limit": 1,
         "hd_fcev_h2_subsidy_length": 1,
-        "hd_fcev_h2_subsidy_size": 1,
         "time": 1,
+        "hd_fcev_h2_subsidy_size": 1,
     },
 )
 def hd_fcev_h2_subsidy():
@@ -1046,8 +1047,8 @@ def meoh_ds_h2_cost():
     depends_on={
         "shipping_meoh_subsidy_ytd": 1,
         "meoh_ds_h2_subsidy_limit": 1,
-        "time": 1,
         "meoh_ds_h2_subsidy_length": 1,
+        "time": 1,
         "meoh_ds_h2_subsidy_size": 1,
     },
 )
@@ -1252,9 +1253,9 @@ def nh3_is_h2_cost():
     depends_on={
         "shipping_nh3_subsidy_ytd": 1,
         "nh3_is_h2_subsidy_limit": 1,
+        "time": 1,
         "nh3_is_h2_subsidy_size": 1,
         "nh3_is_h2_subsidy_length": 1,
-        "time": 1,
     },
 )
 def nh3_is_h2_subsidy():
@@ -1771,9 +1772,9 @@ def synkero_h2_cost():
         "domestic_aviation_subsidy_ytd": 1,
         "international_aviation_subsidy_ytd": 1,
         "synkero_h2_subsidy_limit": 1,
+        "synkero_h2_subsidy_length": 1,
         "time": 1,
         "synkero_h2_subsidy_size": 1,
-        "synkero_h2_subsidy_length": 1,
     },
 )
 def synkero_h2_subsidy():
@@ -1874,9 +1875,9 @@ def synnaphtha_h2_cost():
     depends_on={
         "naphtha_subsidy_ytd": 1,
         "synnaphtha_h2_subsidy_limit": 1,
-        "synnaphtha_h2_subsidy_length": 1,
         "time": 1,
         "synnaphtha_h2_subsidy_size": 1,
+        "synnaphtha_h2_subsidy_length": 1,
     },
 )
 def synnaphtha_h2_subsidy():

@@ -375,8 +375,8 @@ def biokero_ia_sector_share():
             "step": {
                 "biokero_ia_commissioning_subsidy_level": 1,
                 "subsidized_biokero_ia_commissioning": 1,
-                "subsidized_biokero_ia_decommissioning": 1,
                 "biokero_ia_decommissioning_subsidy_level": 1,
+                "subsidized_biokero_ia_decommissioning": 1,
             },
         }
     },
@@ -488,11 +488,11 @@ def ia_effective_cost():
     comp_subtype="Normal",
     depends_on={
         "biokero_h2_subsidy": 1,
-        "jetfuel_ia_level": 4,
-        "biokero_ia_bid_share": 2,
-        "synkero_ia_bid_share": 2,
         "synkero_h2_subsidy": 2,
+        "synkero_ia_bid_share": 2,
+        "jetfuel_ia_level": 4,
         "synkero_ia_level": 2,
+        "biokero_ia_bid_share": 2,
         "biokero_ia_level": 2,
     },
 )
@@ -797,8 +797,8 @@ _initial_initial_ia_emissions = Initial(
         "biokero_cost": 1,
         "jetfuel_ia_sector_share": 1,
         "jetfuel_cost": 1,
-        "synkero_ia_sector_share": 1,
         "synkero_cost": 1,
+        "synkero_ia_sector_share": 1,
     },
 )
 def international_aviation_average_cost():
@@ -1083,8 +1083,8 @@ _delayfixed_jetfuel_ia_delayed = DelayFixed(
     depends_on={
         "jetfuel_cost_difference": 2,
         "intersec_decom": 1,
-        "jetfuel_ia": 1,
         "jetfuel_lockin_period": 1,
+        "jetfuel_ia": 1,
         "slope_decom": 1,
         "economic_decommissioning": 1,
     },
@@ -1465,8 +1465,8 @@ def sum_ia_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "subsidized_biokero_ia_investment": 1,
-        "green_h2_subsidy": 1,
         "biokero_h2_subsidy": 1,
+        "green_h2_subsidy": 1,
         "jetfuel_lockin_period": 1,
     },
 )
@@ -1656,13 +1656,13 @@ _delayfixed_synkero_ia_decommissioning_subsidy_level = DelayFixed(
         "_smooth_synkero_ia_desired_investment": {
             "initial": {
                 "synkero_ia_level": 2,
-                "biokero_ia_level": 1,
                 "jetfuel_ia_level": 1,
+                "biokero_ia_level": 1,
             },
             "step": {
                 "synkero_ia_level": 2,
-                "biokero_ia_level": 1,
                 "jetfuel_ia_level": 1,
+                "biokero_ia_level": 1,
             },
         }
     },
@@ -1843,8 +1843,8 @@ def synkero_ia_sector_share():
             "step": {
                 "synkero_ia_commissioning_subsidy_level": 1,
                 "subsidized_synkero_ia_commissioning": 1,
-                "synkero_ia_decommissioning_subsidy_level": 1,
                 "subsidized_synkero_ia_decommissioning": 1,
+                "synkero_ia_decommissioning_subsidy_level": 1,
             },
         }
     },

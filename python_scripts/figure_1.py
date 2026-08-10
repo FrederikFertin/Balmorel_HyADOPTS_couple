@@ -27,13 +27,16 @@ def plot_figure_1(model_results_dictionary = dict) -> None:
     colors = ['grey', 'lightgrey',
             'darkblue', 'lightblue',
             'darkgreen','forestgreen','limegreen','seagreen','mediumseagreen', 'lightgreen',
-            'maroon','firebrick','red','indianred','salmon','mistyrose']
+            # 'midnightblue','mediumblue','blue','royalblue','cornflowerblue', 'lightsteelblue',
+            'maroon','firebrick','red','indianred','salmon','mistyrose',
+            # 'indigo','darkviolet','mediumorchid','orchid','plum', 'thistle',
+            ]
 
     fig = plt.figure()
     fig.set_figheight(4)
     fig.set_figwidth(10)
 
-    y_max = 70
+    y_max = 60
 
     ax1 = plt.subplot2grid((1,2), (0,0), colspan=1)
     dict_results[scenarios[0]].plot(kind='line', color='black', linewidth=3, ax=ax1, legend=True)
@@ -44,6 +47,7 @@ def plot_figure_1(model_results_dictionary = dict) -> None:
     # print(dict_results[scenarios[2]].iloc[-1])
     dict_results[scenarios[3]].plot(kind='line', color='crimson', linewidth=3, ax=ax1, legend=False)
     # print(dict_results[scenarios[3]].iloc[-1])
+    # ax1.axhline(y=20, color='black', linewidth=1.5, linestyle='--')
     ax1.set_title("a) Total demand projection", fontsize=10, loc='left')
     ax1.set_xlabel("")
     ax1.set_ylabel("Hydrogen demand (MtH$_2$/y)", fontsize=10)
@@ -61,7 +65,7 @@ def plot_figure_1(model_results_dictionary = dict) -> None:
     # df_plotting.sort_index(level='Scenario', ascending=True, inplace=True)
     # df_plotting.sort_index(level='Time', ascending=True, inplace=True)
     df_plotting.plot(kind='bar', stacked=True, color=colors, width=0.8, ax=ax2, legend=True,zorder=10)
-    print(df_plotting.iloc[8,:])
+    # print(df_plotting.iloc[8,:])
     ax2.set_title("b) Sectoral hydrogen demand", fontsize=10, loc='left')
     ax2.set_xlabel("")
     ax2.set_ylabel("")

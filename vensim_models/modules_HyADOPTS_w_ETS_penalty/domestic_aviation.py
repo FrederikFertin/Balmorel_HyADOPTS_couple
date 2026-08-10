@@ -161,13 +161,13 @@ _delayfixed_biokero_da_decommissioning_subsidy_level = DelayFixed(
         "_smooth_biokero_da_desired_investment": {
             "initial": {
                 "biokero_da_level": 2,
-                "synkero_da_level": 1,
                 "jetfuel_da_level": 1,
+                "synkero_da_level": 1,
             },
             "step": {
                 "biokero_da_level": 2,
-                "synkero_da_level": 1,
                 "jetfuel_da_level": 1,
+                "synkero_da_level": 1,
             },
         }
     },
@@ -295,8 +295,8 @@ def biokero_da_investment():
     depends_on={
         "biokero_h2_subsidy": 1,
         "biokero_da_bid_share": 1,
-        "biokero_da_level": 1,
         "da_equalizer": 1,
+        "biokero_da_level": 1,
     },
 )
 def biokero_da_investment_share():
@@ -350,8 +350,8 @@ def biokero_da_sector_share():
             "step": {
                 "biokero_da_commissioning_subsidy_level": 1,
                 "subsidized_biokero_da_commissioning": 1,
-                "biokero_da_decommissioning_subsidy_level": 1,
                 "subsidized_biokero_da_decommissioning": 1,
+                "biokero_da_decommissioning_subsidy_level": 1,
             },
         }
     },
@@ -463,11 +463,11 @@ def da_effective_cost():
     comp_subtype="Normal",
     depends_on={
         "biokero_h2_subsidy": 1,
-        "biokero_da_bid_share": 2,
         "synkero_h2_subsidy": 2,
+        "synkero_da_level": 2,
+        "biokero_da_bid_share": 2,
         "synkero_da_bid_share": 2,
         "jetfuel_da_level": 4,
-        "synkero_da_level": 2,
         "biokero_da_level": 2,
     },
 )
@@ -1030,9 +1030,9 @@ _delayfixed_jetfuel_da_delayed = DelayFixed(
     comp_subtype="Normal",
     depends_on={
         "jetfuel_cost_difference": 2,
+        "intersec_decom": 1,
         "jetfuel_da": 1,
         "jetfuel_lockin_period": 1,
-        "intersec_decom": 1,
         "slope_decom": 1,
         "economic_decommissioning": 1,
     },
@@ -1092,6 +1092,13 @@ _delayn_jetfuel_da_economic_decommissioning_delayed = DelayN(
 )
 def jetfuel_da_excess_share():
     return np.maximum(0, jetfuel_da_sector_share() - (1 - saf_min_share()))
+
+
+@component.add(
+    name="Jetfuel DA initial share", comp_type="Constant", comp_subtype="Normal"
+)
+def jetfuel_da_initial_share():
+    return 1
 
 
 @component.add(
@@ -1388,8 +1395,8 @@ def sum_da_extra_investment():
     comp_subtype="Normal",
     depends_on={
         "subsidized_biokero_da_investment": 1,
-        "green_h2_subsidy": 1,
         "biokero_h2_subsidy": 1,
+        "green_h2_subsidy": 1,
         "jetfuel_lockin_period": 1,
     },
 )

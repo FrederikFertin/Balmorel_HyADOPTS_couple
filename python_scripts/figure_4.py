@@ -74,12 +74,12 @@ def plot_figure_4(model_results_dictionary = dict) -> None:
     for i, sub_sector in enumerate(sub_sectors):
         ax = fig.add_subplot(4, 3, i+1)
         df = dict_scenario_results[sub_sector]
-        if sub_sector in ["domestic shipping", "heavy duty"]:
-            print(sub_sector)
-            print(df[df["time"] == 2050])
+        # if sub_sector in ["domestic shipping", "heavy duty"]:
+        #     print(sub_sector)
+        #     print(df[df["time"] == 2050])
 
         df.set_index(["time","Scenario"], inplace=True)
-        df.sort_index(level=["time", "Scenario"], ascending=[True, True], inplace=True,
+        df.sort_index(level=["Scenario","time"], ascending=[True, True], inplace=True,
                       key=lambda x: (pd.to_numeric(x) if x.name == "time" else pd.CategoricalIndex(x, categories=scenarios, ordered=True)))
         techs = df.columns
         colors = [pretty_name_to_color[tech] for tech in techs]
@@ -93,29 +93,35 @@ def plot_figure_4(model_results_dictionary = dict) -> None:
         sec10.tick_params('x', length=10, width=1)
         if i >= 9: # Only adjust the x-axis labels for the first 9 subplots
             sec12 = ax.secondary_xaxis(location=0)
-            sec12.set_xticks([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],labels=['Bas','Pre','Auc','Man',
-                                                                                            'Bas','Pre','Auc','Man',
-                                                                                            'Bas','Pre','Auc','Man',
-                                                                                            'Bas','Pre','Auc','Man'], fontsize='small', rotation=-45)
+            # sec12.set_xticks([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],labels=['Bas','Pre','Auc','Man',
+            #                                                                                 'Bas','Pre','Auc','Man',
+            #                                                                                 'Bas','Pre','Auc','Man',
+            #                                                                                 'Bas','Pre','Auc','Man'], fontsize='small', rotation=-45)
+            sec12.set_xticks([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],labels=['2025','2030','2040','2050',
+                                                                                            '2025','2030','2040','2050',
+                                                                                            '2025','2030','2040','2050',
+                                                                                            '2025','2030','2040','2050'], fontsize='small', rotation=90)
             sec20 = ax.secondary_xaxis(location=0)
-            sec20.set_xticks([1.5, 5.5, 9.5, 13.5],labels=['2025', '2030', '2040', '2050'])
-            sec20.tick_params('x', length=0, width=1, pad=25)
+            # sec20.set_xticks([1.5, 5.5, 9.5, 13.5],labels=['2025', '2030', '2040', '2050'])
+            sec20.set_xticks([1.5, 5.5, 9.5, 13.5],labels=['Bas', 'Pre', 'Auc', 'Man'])
+            sec20.tick_params('x', length=0, width=1, pad=35)
         else:
             sec12 = ax.secondary_xaxis(location=0)
             sec12.set_xticks([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],labels=['','','','','','','','','','','','','','','',''], fontsize='small')
         # Reduce the size of the legend
-        ax.legend(loc='lower left', fontsize='small', title=rl.pretty_names[sub_sector], title_fontproperties={'weight': 'bold', 'size': 'small'})
+        ax.legend(loc='lower left', fontsize='small', title_fontproperties={'weight': 'bold', 'size': 'small'})
+        ax.set_title(rl.pretty_names[sub_sector], fontsize='small', fontweight='bold', loc='left')
         ax.grid(False)      
-    fig.subplots_adjust(hspace=0.08, wspace=0.21, bottom=0.07, top=0.99, left=0.07, right=0.99)
+    fig.subplots_adjust(hspace=0.25, wspace=0.21, bottom=0.1, top=0.97, left=0.07, right=0.99)
     plt.show()
 
     return None
 
 if __name__ == "__main__":
-    baseline_results = pd.read_csv("vensim_results\\baseline_results.csv", index_col=0)
-    subsidy_results = pd.read_csv("vensim_results\\subsidy_results.csv", index_col=0)
-    hba_results = pd.read_csv("vensim_results\\hba_results.csv", index_col=0)
-    mandate_results = pd.read_csv("vensim_results\\mandate_results.csv", index_col=0)
+    baseline_results = pd.read_csv("vensim_results_main\\old\\baseline_results.csv", index_col=0)
+    subsidy_results = pd.read_csv("vensim_results_main\\old\\subsidy_results.csv", index_col=0)
+    hba_results = pd.read_csv("vensim_results_main\\old\\hba_results.csv", index_col=0)
+    mandate_results = pd.read_csv("vensim_results_main\\old\\mandate_results.csv", index_col=0)
 
     result_dictionary = {"baseline": baseline_results,
                         "subsidy": subsidy_results,

@@ -231,6 +231,7 @@ def fertilizer_allocated_emissions():
         "blue_nh3_cost": 1,
         "green_nh3_sector_share": 1,
         "fertilizer_nh3_cost": 1,
+        "grey_nh3_sector_share": 1,
         "grey_nh3_cost": 1,
         "grey_nh3_sector_share": 1,
     },
@@ -295,8 +296,8 @@ def fertilizer_construction_time():
     depends_on={
         "fertilizer_forecast_demand": 1,
         "sum_fertilizer_decommissioning": 1,
-        "fertilizer_construction_time": 1,
         "fertilizer_backlog": 1,
+        "fertilizer_construction_time": 1,
         "sum_fertilizer_activity": 1,
         "innovators": 1,
     },
@@ -824,8 +825,8 @@ def green_nh3_sector_share():
             "step": {
                 "green_nh3_commissioning_subsidy_level": 1,
                 "subsidized_green_nh3_commissioning": 1,
-                "green_nh3_decommissioning_subsidy_level": 1,
                 "subsidized_green_nh3_decommissioning": 1,
+                "green_nh3_decommissioning_subsidy_level": 1,
             },
         }
     },
@@ -1024,10 +1025,10 @@ _delayfixed_grey_nh3_delayed = DelayFixed(
     comp_subtype="Normal",
     depends_on={
         "grey_nh3_cost_difference": 2,
-        "intersec_decom": 1,
-        "slope_decom": 1,
-        "grey_nh3": 1,
         "smr_lifetime": 1,
+        "intersec_decom": 1,
+        "grey_nh3": 1,
+        "slope_decom": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -1169,9 +1170,9 @@ _initial_initial_fertilizer_emissions = Initial(
     comp_subtype="Normal",
     depends_on={
         "fertilizer_h2_subsidy": 1,
-        "grey_nh3_level": 2,
-        "blue_nh3_level": 2,
         "green_nh3_bid_share": 1,
+        "blue_nh3_level": 2,
+        "grey_nh3_level": 2,
         "green_nh3_level": 1,
     },
 )

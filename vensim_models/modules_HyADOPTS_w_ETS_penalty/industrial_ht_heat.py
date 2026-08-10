@@ -8,7 +8,7 @@ Translated using PySD version 3.14.0
     units="€/GJ",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"biogas_cost": 1, "blue_ng_cost": 1, "nm_h2_gj_cost": 1},
+    depends_on={"biogas_cost": 1, "nm_h2_gj_cost": 1, "blue_ng_cost": 1},
 )
 def alternative_ht_cost():
     return np.minimum(biogas_cost(), np.minimum(blue_ng_cost(), nm_h2_gj_cost()))
@@ -647,9 +647,9 @@ _delayfixed_grey_ng_nm_delayed = DelayFixed(
     comp_subtype="Normal",
     depends_on={
         "grey_ng_nm_cost_difference": 2,
+        "grey_ng_nm": 1,
         "intersec_decom": 1,
         "gas_lockin_period": 1,
-        "grey_ng_nm": 1,
         "slope_decom": 1,
         "economic_decommissioning": 1,
     },
@@ -1060,8 +1060,8 @@ def h2_nm_investment():
     depends_on={
         "nm_h2_subsidy": 1,
         "h2_nm_bid_share": 1,
-        "h2_nm_level": 1,
         "nm_equalizer": 1,
+        "h2_nm_level": 1,
     },
 )
 def h2_nm_investment_share():
@@ -1151,10 +1151,11 @@ def high_temperature_allocated_emissions():
     depends_on={
         "biogas_cost": 1,
         "biogas_nm_sector_share": 1,
-        "blue_ng_cost": 1,
         "blue_nm_sector_share": 1,
+        "blue_ng_cost": 1,
         "grey_ng_cost": 1,
         "grey_nm_sector_share": 1,
+        "nm_h2_gj_cost": 1,
         "h2_nm_sector_share": 1,
         "nm_h2_gj_cost": 1,
     },
@@ -1490,6 +1491,8 @@ _initial_initial_high_temperature_emissions = Initial(
     comp_subtype="Normal",
     depends_on={
         "nm_h2_subsidy": 1,
+        "grey_ng_nm_level": 2,
+        "h2_nm_bid_share": 1,
         "blue_ng_nm_level": 2,
         "grey_ng_nm_level": 2,
         "h2_nm_bid_share": 1,

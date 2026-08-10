@@ -11,6 +11,7 @@ Translated using PySD version 3.14.0
     depends_on={
         "blue_ng_cost_wo_co2": 1,
         "gas_emission_factor": 1,
+        "cc_capture_rate": 1,
         "carbon_tax": 1,
         "cc_capture_rate": 1,
     },

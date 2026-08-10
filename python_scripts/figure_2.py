@@ -212,7 +212,26 @@ def plot_figure_2(model_results_dictionary = dict) -> None:
     df_difference_cummulative = df_difference_cummulative[df_difference_cummulative["Year"].isin([2025, 2030, 2035, 2040, 2045, 2050])]
     df_difference_cummulative.drop(columns=["Light duty road"], inplace=True)
     # df_difference_cummulative.to_csv("vensim_results\\difference_cummulative.csv", index=False)
-    # print(df_difference_cummulative)
+    
+    df_difference_cummulative[df_difference_cummulative["Scenario"] == "mandate"].to_csv("vensim_results\\difference_cummulative_mandate.csv", index=False)
+
+    df_emi_base_sector = model_results_dictionary[keys[0]][emission_sources].cumsum().iloc[-1] * time_step / 1e9 # GtCO2 cumulative
+    df_emi_subsidy_sector = model_results_dictionary[keys[1]][emission_sources].cumsum().iloc[-1] * time_step / 1e9 # GtCO2 cumulative
+    df_emi_hba_sector = model_results_dictionary[keys[2]][emission_sources].cumsum().iloc[-1] * time_step / 1e9 # GtCO2 cumulative
+    df_emi_mandate_sector = model_results_dictionary[keys[3]][emission_sources].cumsum().iloc[-1] * time_step / 1e9 # GtCO2 cumulative
+    df_emi_abate_subsidy_sector = df_emi_subsidy_sector - df_emi_base_sector
+    df_emi_abate_hba_sector = df_emi_hba_sector - df_emi_base_sector
+    df_emi_abate_mandate_sector = df_emi_mandate_sector - df_emi_base_sector
+    df_emi_sector = pd.DataFrame({"baseline": df_emi_base_sector,
+                                        "subsidy": df_emi_subsidy_sector,
+                                        "hba": df_emi_hba_sector,
+                                        "mandate": df_emi_mandate_sector})
+    df_emi_abate_sector = pd.DataFrame({"subsidy": df_emi_abate_subsidy_sector,
+                                        "hba": df_emi_abate_hba_sector,
+                                        "mandate": df_emi_abate_mandate_sector})
+    # df_emi_sector.to_csv("vensim_results\\emissions_per_sector.csv", index=True)
+    # df_emi_abate_sector.to_csv("vensim_results\\emissions_abated_per_sector.csv", index=True)
+    # print(df_emi_sector)
 
     df_emissions_base = model_results_dictionary[keys[0]][emission_sources].sum(axis=1) / 1e6 # Convert to MtCO2/y
     df_emissions_base_cumulative = df_emissions_base.cumsum().iloc[-1] * time_step / 1e3 # GtCO2 cumulative
@@ -245,14 +264,16 @@ def plot_figure_2(model_results_dictionary = dict) -> None:
     df_subsidy_hba_sector = df_subsidy_hba_sector.rename(index=grouping_of_sectors1)
     df_subsidy_hba_sector = df_subsidy_hba_sector.groupby(df_subsidy_hba_sector.index).sum()
     df_subsidy_hba_sector.drop(columns="Light duty road", inplace=True)
-
+    
     df_subsidy_sector = pd.DataFrame({"subsidy": df_subsidy_premium_sector,
                                         "hba": df_subsidy_hba_sector})
     
     sector_order = ["Naphtha", "Refining", "Fertilizer", "Steel", "HT heat", "Methanol", "Heavy duty road", "International shipping", "Domestic shipping", "International aviation", "Domestic aviation"]
 
     df_subsidy_sector = df_subsidy_sector.reindex(sector_order)
-    
+    # print(df_subsidy_sector)
+    # df_subsidy_sector.to_csv("vensim_results\\subsidy_per_sector.csv", index=True)
+
     df_policy_cost = df_difference_cummulative.copy()
     df_policy_cost = df_policy_cost[df_policy_cost["Year"] == 2050]
     df_policy_cost.drop(columns=["Year"], inplace=True)
@@ -260,10 +281,13 @@ def plot_figure_2(model_results_dictionary = dict) -> None:
     df_policy_cost = df_policy_cost.T
     df_policy_cost = df_policy_cost.reindex(sector_order)
     # print(df_subsidy_sector)
-    print(df_policy_cost)
+    
+    # print(df_policy_cost)
     df_policy_cost["subsidy"] = df_policy_cost["subsidy"] + df_subsidy_sector["subsidy"]
     df_policy_cost["hba"] = df_policy_cost["hba"] + df_subsidy_sector["hba"]
     # print(df_policy_cost)
+    # print(df_policy_cost.sum())
+    # df_policy_cost.to_csv("vensim_results\\policy_cost_per_sector.csv", index=True)
 
     fig = plt.figure()
     fig.set_figheight(5)
@@ -295,7 +319,7 @@ def plot_figure_2(model_results_dictionary = dict) -> None:
     ax2.set_yticks(range(0, 1200+1, 200))
     ax2.set_xlim(2025, 2050)
     ax2.grid(True)
-    ax2.legend(labels=["Baseline", "Premium", "Auction","Budget"],loc='lower left', fontsize='small',frameon=True)
+    ax2.legend(labels=["Baseline", "Premium", "Auction", "Mandate"],loc='lower left', fontsize='small',frameon=True)
     ax3 = plt.subplot2grid((2,2), (0,1), colspan=1, rowspan=2)
     x1 = np.arange(len(df_subsidy_sector.index))
     x2 = x1 + 0.3
@@ -339,10 +363,10 @@ def plot_figure_2(model_results_dictionary = dict) -> None:
     return None
 
 if __name__ == "__main__":
-    baseline_results = pd.read_csv("vensim_results_main\\baseline_results.csv", index_col=0)
-    subsidy_results = pd.read_csv("vensim_results_main\\subsidy_results.csv", index_col=0)
-    hba_results = pd.read_csv("vensim_results_main\\hba_results.csv", index_col=0)
-    mandate_results = pd.read_csv("vensim_results_main\\mandate_results.csv", index_col=0)
+    baseline_results = pd.read_csv("vensim_results_main\\old\\baseline_results.csv", index_col=0)
+    subsidy_results = pd.read_csv("vensim_results_main\\old\\subsidy_results.csv", index_col=0)
+    hba_results = pd.read_csv("vensim_results_main\\old\\hba_results.csv", index_col=0)
+    mandate_results = pd.read_csv("vensim_results_main\\old\\mandate_results.csv", index_col=0)
 
     result_dictionary = {"baseline": baseline_results,
                         "subsidy": subsidy_results,

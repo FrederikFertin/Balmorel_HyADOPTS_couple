@@ -121,8 +121,8 @@ def aec_opex():
         "grey_h2_cost": 1,
         "grey_h2_cost_wo_co2": 1,
         "smr_emission_factor": 2,
-        "cc_capture_rate": 2,
         "ccs_cost": 1,
+        "cc_capture_rate": 2,
     },
 )
 def blue_h2_co2_wtp():
@@ -181,7 +181,7 @@ def blue_h2_ef():
     units="€/kgH2",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"smr_h2_fixed_costs": 1, "ccs_capex": 1, "smr_emission_factor": 1},
+    depends_on={"smr_h2_fixed_costs": 1, "smr_emission_factor": 1, "ccs_capex": 1},
 )
 def blue_h2_fixed_costs():
     return smr_h2_fixed_costs() + smr_emission_factor() / 1000 * ccs_capex()
@@ -481,6 +481,7 @@ def grey_h2_cost():
     depends_on={
         "grey_h2_cost": 1,
         "smr_capacity_factor": 1,
+        "smr_capex": 1,
         "smr_af": 1,
         "smr_capex": 1,
     },

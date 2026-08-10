@@ -221,7 +221,7 @@ __marimo__/
 # *.inc
 *.gdx
 # *.xlsx
-*.xlsm
+# *.xlsm
 *.pdf
 # *.csv
 vensim_models/__pycache__/*

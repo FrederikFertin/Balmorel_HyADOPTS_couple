@@ -75,10 +75,11 @@ def ld_allocated_emissions():
     depends_on={
         "ld_bev_sector_share": 1,
         "ld_be_lco": 1,
-        "ld_fc_lco": 1,
         "ld_fcev_sector_share": 1,
+        "ld_fc_lco": 1,
         "ld_fossil_sector_share": 1,
         "ld_ice_lco": 1,
+        "diesel_lhv": 1,
         "ld_ice_energy_usage": 1,
         "diesel_lhv": 1,
     },
@@ -323,8 +324,8 @@ def ld_bev_sector_share():
     depends_on={
         "ld_forecast_demand": 1,
         "sum_ld_decommissioning": 1,
-        "ld_backlog": 1,
         "car_procurement_time": 1,
+        "ld_backlog": 1,
         "sum_ld_activity": 1,
         "innovators": 1,
     },
@@ -920,8 +921,9 @@ def ld_fossil_early_decommissioning():
         "ld_fossil_cost_difference": 2,
         "intersec_decom": 1,
         "car_lifetime": 1,
-        "ld_fossil": 1,
+        "intersec_decom": 1,
         "slope_decom": 1,
+        "ld_fossil": 1,
         "economic_decommissioning": 1,
     },
 )

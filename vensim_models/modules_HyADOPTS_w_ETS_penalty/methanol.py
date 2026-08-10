@@ -8,7 +8,7 @@ Translated using PySD version 3.14.0
     units="€/GJ",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"blue_meoh_cost": 1, "green_emeoh_cost": 1, "green_biomeoh_cost": 1},
+    depends_on={"blue_meoh_cost": 1, "green_biomeoh_cost": 1, "green_emeoh_cost": 1},
 )
 def alternative_meoh_cost():
     return np.minimum(
@@ -183,14 +183,14 @@ _delayfixed_biomeoh_decommissioning_subsidy_level = DelayFixed(
             "initial": {
                 "biomeoh_level": 2,
                 "blue_meoh_level": 1,
-                "grey_meoh_level": 1,
                 "emeoh_level": 1,
+                "grey_meoh_level": 1,
             },
             "step": {
                 "biomeoh_level": 2,
                 "blue_meoh_level": 1,
-                "grey_meoh_level": 1,
                 "emeoh_level": 1,
+                "grey_meoh_level": 1,
             },
         }
     },
@@ -302,8 +302,8 @@ def biomeoh_investment():
     depends_on={
         "biomeoh_h2_subsidy": 1,
         "biomeoh_bid_share": 1,
-        "equalizer_meoh": 1,
         "biomeoh_level": 1,
+        "equalizer_meoh": 1,
     },
 )
 def biomeoh_investment_share():
@@ -949,12 +949,12 @@ _integ_emeoh_subsidy_cost = Integ(
     comp_subtype="Normal",
     depends_on={
         "biomeoh_h2_subsidy": 1,
-        "emeoh_level": 2,
-        "emeoh_bid_share": 2,
-        "emeoh_h2_subsidy": 2,
-        "blue_meoh_level": 4,
-        "biomeoh_bid_share": 2,
         "grey_meoh_level": 4,
+        "blue_meoh_level": 4,
+        "emeoh_h2_subsidy": 2,
+        "biomeoh_bid_share": 2,
+        "emeoh_bid_share": 2,
+        "emeoh_level": 2,
         "biomeoh_level": 2,
     },
 )
@@ -1188,8 +1188,8 @@ _delayfixed_grey_meoh_delayed = DelayFixed(
         "grey_meoh_cost_difference": 2,
         "intersec_decom": 1,
         "slope_decom": 1,
-        "grey_meoh": 1,
         "meoh_plant_lifetime": 1,
+        "grey_meoh": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -1374,11 +1374,10 @@ def meoh_allocated_emissions():
         "biomeoh_sector_share": 1,
         "green_biomeoh_cost": 1,
         "blue_meoh_cost": 1,
-        "blue_meoh_sector_share": 1,
         "grey_meoh_sector_share": 1,
         "convmeoh_cost": 1,
-        "emeoh_sector_share": 1,
         "green_emeoh_cost": 1,
+        "emeoh_sector_share": 1,
     },
 )
 def meoh_average_cost():

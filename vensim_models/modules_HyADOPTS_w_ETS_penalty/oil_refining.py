@@ -825,10 +825,10 @@ _delayfixed_grey_refinery_delayed = DelayFixed(
     comp_subtype="Normal",
     depends_on={
         "grey_h2_cost_difference": 2,
-        "intersec_decom": 1,
-        "slope_decom": 1,
-        "grey_refinery": 1,
         "smr_lifetime": 1,
+        "intersec_decom": 1,
+        "grey_refinery": 1,
+        "slope_decom": 1,
         "economic_decommissioning": 1,
     },
 )
