@@ -1,6 +1,6 @@
 """
 Module hydrogen_production
-Translated using PySD version 3.14.0
+Translated using PySD version 3.14.3
 """
 
 @component.add(
@@ -32,7 +32,8 @@ def aec_capex():
     return if_then_else(
         electrolysis_experience() > 1,
         lambda: one_gw_aec_capex()
-        * electrolysis_experience() ** (np.log(1 - learning_rate()) / np.log(2)),
+        * electrolysis_experience()
+        ** (float(np.log(1 - learning_rate())) / float(np.log(2))),
         lambda: initial_gw_aec_capex()
         - (initial_gw_aec_capex() - one_gw_aec_capex()) * electrolysis_experience(),
     )
@@ -120,9 +121,9 @@ def aec_opex():
         "green_h2_cost": 1,
         "grey_h2_cost": 1,
         "grey_h2_cost_wo_co2": 1,
+        "cc_capture_rate": 2,
         "smr_emission_factor": 2,
         "ccs_cost": 1,
-        "cc_capture_rate": 2,
     },
 )
 def blue_h2_co2_wtp():
@@ -130,7 +131,7 @@ def blue_h2_co2_wtp():
     Blue_cost = Grey H2 cost wo CO2 + SMR emission factor/1000 * (CCS cost + (1-CC Capture Rate) * CARBON TAX) + SMR emission factor/1000 * (CCS OPEX - CC Capture Rate * CARBON TAX) + SMR emission factor/1000 * CCS CAPEX
     """
     return (
-        np.minimum(green_h2_cost(), grey_h2_cost())
+        float(np.minimum(green_h2_cost(), grey_h2_cost()))
         - grey_h2_cost_wo_co2()
         - smr_emission_factor() / 1000 * ccs_cost() * cc_capture_rate()
     ) / (smr_emission_factor() / 1000 * (1 - cc_capture_rate()))
@@ -166,8 +167,8 @@ def blue_h2_cost_wo_co2():
     depends_on={
         "smr_el_usage": 1,
         "electricity_emission_factor": 1,
-        "smr_emission_factor": 1,
         "cc_capture_rate": 1,
+        "smr_emission_factor": 1,
     },
 )
 def blue_h2_ef():
@@ -192,7 +193,7 @@ def blue_h2_fixed_costs():
     units="€/kgH2",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"smr_h2_variable_costs": 1, "ccs_opex": 1, "smr_emission_factor": 1},
+    depends_on={"smr_h2_variable_costs": 1, "smr_emission_factor": 1, "ccs_opex": 1},
 )
 def blue_h2_variable_costs():
     return smr_h2_variable_costs() + smr_emission_factor() / 1000 * ccs_opex()
@@ -300,7 +301,7 @@ def electrolyzer_decommissioning():
     depends_on={"missing_production_capacity": 1},
 )
 def electrolyzer_investments():
-    return np.maximum(0, missing_production_capacity())
+    return float(np.maximum(0, missing_production_capacity()))
 
 
 @component.add(
@@ -337,8 +338,12 @@ _delayfixed_electrolyzer_investments_delayed = DelayFixed(
     depends_on={"electrolysis_experience": 1, "learning_rate": 1},
 )
 def fc_ec_induced_learning_curve():
-    return np.minimum(
-        1, electrolysis_experience() ** (np.log(1 - learning_rate() / 2) / np.log(2))
+    return float(
+        np.minimum(
+            1,
+            electrolysis_experience()
+            ** (float(np.log(1 - learning_rate() / 2)) / float(np.log(2))),
+        )
     )
 
 
@@ -440,7 +445,7 @@ def green_h2_opex():
 )
 def grey_h2_co2_wtp():
     return (
-        (np.minimum(blue_h2_cost(), green_h2_cost()) - grey_h2_cost_wo_co2())
+        (float(np.minimum(blue_h2_cost(), green_h2_cost())) - grey_h2_cost_wo_co2())
         / smr_emission_factor()
         * 1000
     )
@@ -453,8 +458,8 @@ def grey_h2_co2_wtp():
     comp_subtype="Normal",
     depends_on={
         "refinery_excess_activity": 1,
-        "carbon_tax_w_penalty": 1,
         "grey_h2_ef": 2,
+        "carbon_tax_w_penalty": 1,
         "carbon_tax": 1,
         "grey_h2_cost_wo_co2": 1,
     },
@@ -480,10 +485,9 @@ def grey_h2_cost():
     comp_subtype="Normal",
     depends_on={
         "grey_h2_cost": 1,
+        "smr_capex": 1,
         "smr_capacity_factor": 1,
-        "smr_capex": 1,
         "smr_af": 1,
-        "smr_capex": 1,
     },
 )
 def grey_h2_cost_marginal():
@@ -679,8 +683,8 @@ def smr_h2_fixed_costs():
     depends_on={
         "gas_price": 1,
         "smr_ng_usage": 1,
-        "grid_electricity_price": 1,
         "smr_el_usage": 1,
+        "grid_electricity_price": 1,
     },
 )
 def smr_h2_variable_costs():

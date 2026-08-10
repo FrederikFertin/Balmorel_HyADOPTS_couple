@@ -1,6 +1,6 @@
 """
 Module olefins_mto_vs_naphthao__unused
-Translated using PySD version 3.14.0
+Translated using PySD version 3.14.3
 """
 
 @component.add(
@@ -10,16 +10,21 @@ Translated using PySD version 3.14.0
     depends_on={
         "bf_cracking_cost": 3,
         "fossil_cracking_cost": 1,
-        "e_cracking_cost": 1,
         "mto_cost": 1,
+        "e_cracking_cost": 1,
     },
 )
 def bf_cracking_competitiveness():
-    return np.maximum(
-        bf_cracking_cost() / fossil_cracking_cost(),
+    return float(
         np.maximum(
-            bf_cracking_cost() / e_cracking_cost(), bf_cracking_cost() / mto_cost()
-        ),
+            bf_cracking_cost() / fossil_cracking_cost(),
+            float(
+                np.maximum(
+                    bf_cracking_cost() / e_cracking_cost(),
+                    bf_cracking_cost() / mto_cost(),
+                )
+            ),
+        )
     )
 
 
@@ -108,7 +113,7 @@ def bf_cracking_investment_level():
 def bf_cracking_level():
     return (
         1
-        / (1 + np.exp(10 * (bf_cracking_competitiveness() - 1.1)))
+        / (1 + float(np.exp(10 * (bf_cracking_competitiveness() - 1.1))))
         * bio_fueled_cracking()
         / olefin_capacity()
     )
@@ -229,16 +234,21 @@ def demand_change_olefin():
     depends_on={
         "e_cracking_cost": 3,
         "fossil_cracking_cost": 1,
-        "bf_cracking_cost": 1,
         "mto_cost": 1,
+        "bf_cracking_cost": 1,
     },
 )
 def e_cracking_competitiveness():
-    return np.maximum(
-        e_cracking_cost() / fossil_cracking_cost(),
+    return float(
         np.maximum(
-            e_cracking_cost() / bf_cracking_cost(), e_cracking_cost() / mto_cost()
-        ),
+            e_cracking_cost() / fossil_cracking_cost(),
+            float(
+                np.maximum(
+                    e_cracking_cost() / bf_cracking_cost(),
+                    e_cracking_cost() / mto_cost(),
+                )
+            ),
+        )
     )
 
 
@@ -327,7 +337,7 @@ def e_cracking_investment_level():
 def e_cracking_level():
     return (
         1
-        / (1 + np.exp(10 * (e_cracking_competitiveness() - 1.1)))
+        / (1 + float(np.exp(10 * (e_cracking_competitiveness() - 1.1))))
         * electrical_cracking()
         / olefin_capacity()
     )
@@ -396,17 +406,21 @@ def error_olefin():
     depends_on={
         "fossil_cracking_cost": 3,
         "bf_cracking_cost": 1,
-        "e_cracking_cost": 1,
         "mto_cost": 1,
+        "e_cracking_cost": 1,
     },
 )
 def f_cracking_competitiveness():
-    return np.maximum(
-        fossil_cracking_cost() / bf_cracking_cost(),
+    return float(
         np.maximum(
-            fossil_cracking_cost() / e_cracking_cost(),
-            fossil_cracking_cost() / mto_cost(),
-        ),
+            fossil_cracking_cost() / bf_cracking_cost(),
+            float(
+                np.maximum(
+                    fossil_cracking_cost() / e_cracking_cost(),
+                    fossil_cracking_cost() / mto_cost(),
+                )
+            ),
+        )
     )
 
 
@@ -454,7 +468,7 @@ def f_cracking_investment_level():
 def f_cracking_level():
     return (
         1
-        / (1 + np.exp(10 * (f_cracking_competitiveness() - 0.9)))
+        / (1 + float(np.exp(10 * (f_cracking_competitiveness() - 0.9))))
         * fossil_cracking()
         / olefin_capacity()
     )
@@ -528,14 +542,20 @@ _integ_mto = Integ(lambda: mto_investment() - mto_decay(), lambda: 0, "_integ_mt
     depends_on={
         "mto_cost": 3,
         "fossil_cracking_cost": 1,
-        "e_cracking_cost": 1,
         "bf_cracking_cost": 1,
+        "e_cracking_cost": 1,
     },
 )
 def mto_competitiveness():
-    return np.maximum(
-        mto_cost() / fossil_cracking_cost(),
-        np.maximum(mto_cost() / e_cracking_cost(), mto_cost() / bf_cracking_cost()),
+    return float(
+        np.maximum(
+            mto_cost() / fossil_cracking_cost(),
+            float(
+                np.maximum(
+                    mto_cost() / e_cracking_cost(), mto_cost() / bf_cracking_cost()
+                )
+            ),
+        )
     )
 
 
@@ -626,7 +646,10 @@ def mto_investment_level():
 )
 def mto_level():
     return (
-        1 / (1 + np.exp(10 * (mto_competitiveness() - 1.1))) * mto() / olefin_capacity()
+        1
+        / (1 + float(np.exp(10 * (mto_competitiveness() - 1.1))))
+        * mto()
+        / olefin_capacity()
     )
 
 

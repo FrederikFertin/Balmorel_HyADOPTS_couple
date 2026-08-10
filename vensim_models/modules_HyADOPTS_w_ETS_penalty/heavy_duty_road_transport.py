@@ -1,6 +1,6 @@
 """
 Module heavy_duty_road_transport
-Translated using PySD version 3.14.0
+Translated using PySD version 3.14.3
 """
 
 @component.add(
@@ -11,7 +11,7 @@ Translated using PySD version 3.14.0
     depends_on={"hd_be_lco": 1, "hd_fc_lco": 1},
 )
 def alternative_hd_cost():
-    return np.minimum(hd_be_lco(), hd_fc_lco())
+    return float(np.minimum(hd_be_lco(), hd_fc_lco()))
 
 
 @component.add(
@@ -37,7 +37,6 @@ def hd_allocated_emissions():
         "hd_fcev_sector_share": 1,
         "hd_ice_lco": 1,
         "hd_fossil_sector_share": 1,
-        "diesel_lhv": 1,
         "hd_ice_energy_usage": 1,
         "diesel_lhv": 1,
     },
@@ -124,7 +123,7 @@ def hd_bev_commissioning():
     depends_on={"hd_ice_lco": 1, "hd_be_lco": 2, "hd_fc_lco": 1},
 )
 def hd_bev_competitiveness():
-    return np.minimum(hd_ice_lco() / hd_be_lco(), hd_fc_lco() / hd_be_lco())
+    return float(np.minimum(hd_ice_lco() / hd_be_lco(), hd_fc_lco() / hd_be_lco()))
 
 
 @component.add(
@@ -259,8 +258,8 @@ def hd_bev_investment_share():
 def hd_bev_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - hd_bev_competitiveness())))
-        * np.maximum(0.1, hd_bev_sector_share())
+        / (1 + float(np.exp(slope() * (1 - hd_bev_competitiveness()))))
+        * float(np.maximum(0.1, hd_bev_sector_share()))
     )
 
 
@@ -290,15 +289,17 @@ def hd_bev_sector_share():
     },
 )
 def hd_continuous_investment():
-    return np.maximum(
-        (
-            hd_forecast_demand()
-            + sum_hd_decommissioning()
-            + hd_backlog() / truck_procurement_time() / 3
-            - sum_hd_activity()
+    return float(
+        np.maximum(
+            (
+                hd_forecast_demand()
+                + sum_hd_decommissioning()
+                + hd_backlog() / truck_procurement_time() / 3
+                - sum_hd_activity()
+            )
+            * (1 - innovators()),
+            0,
         )
-        * (1 - innovators()),
-        0,
     )
 
 
@@ -458,7 +459,7 @@ _delayfixed_hd_fcev_commissioning_subsidy_level = DelayFixed(
     depends_on={"hd_be_lco": 1, "hd_fc_lco": 2, "hd_ice_lco": 1},
 )
 def hd_fcev_competitiveness():
-    return np.minimum(hd_be_lco() / hd_fc_lco(), hd_ice_lco() / hd_fc_lco())
+    return float(np.minimum(hd_be_lco() / hd_fc_lco(), hd_ice_lco() / hd_fc_lco()))
 
 
 @component.add(
@@ -656,8 +657,8 @@ def hd_fcev_investment_share():
 def hd_fcev_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - hd_fcev_competitiveness())))
-        * np.maximum(0.1, hd_fcev_sector_share())
+        / (1 + float(np.exp(slope() * (1 - hd_fcev_competitiveness()))))
+        * float(np.maximum(0.1, hd_fcev_sector_share()))
     )
 
 
@@ -684,8 +685,8 @@ def hd_fcev_sector_share():
             "step": {
                 "hd_fcev_commissioning_subsidy_level": 1,
                 "subsidized_hd_fcev_commissioning": 1,
-                "hd_fcev_decommissioning_subsidy_level": 1,
                 "subsidized_hd_fcev_decommissioning": 1,
+                "hd_fcev_decommissioning_subsidy_level": 1,
             },
         }
     },
@@ -779,7 +780,7 @@ def hd_fossil_commissioning():
     depends_on={"hd_be_lco": 1, "hd_ice_lco": 2, "hd_fc_lco": 1},
 )
 def hd_fossil_competitiveness():
-    return np.minimum(hd_be_lco() / hd_ice_lco(), hd_fc_lco() / hd_ice_lco())
+    return float(np.minimum(hd_be_lco() / hd_ice_lco(), hd_fc_lco() / hd_ice_lco()))
 
 
 @component.add(
@@ -844,7 +845,11 @@ def hd_fossil_cost_difference():
     },
 )
 def hd_fossil_decommissioning():
-    return np.maximum(0, np.minimum(_smooth_hd_fossil_decommissioning(), hd_fossil()))
+    return float(
+        np.maximum(
+            0, float(np.minimum(_smooth_hd_fossil_decommissioning(), hd_fossil()))
+        )
+    )
 
 
 _smooth_hd_fossil_decommissioning = Smooth(
@@ -920,9 +925,11 @@ def hd_fossil_economic_decommissioning():
                 1
                 / (
                     1
-                    + np.exp(
-                        -slope_decom()
-                        * (hd_fossil_cost_difference() - intersec_decom())
+                    + float(
+                        np.exp(
+                            -slope_decom()
+                            * (hd_fossil_cost_difference() - intersec_decom())
+                        )
                     )
                 )
             ),
@@ -1009,9 +1016,9 @@ def hd_fossil_investment_share():
     comp_subtype="Normal",
     depends_on={
         "hard_regulation": 1,
+        "slope": 2,
         "hd_fossil_competitiveness": 2,
         "hd_fossil_sector_share": 2,
-        "slope": 2,
         "time": 2,
         "hd_zero_emission_level": 1,
         "hd_emissions_cap_lookup": 2,
@@ -1024,15 +1031,17 @@ def hd_fossil_level():
     return if_then_else(
         hard_regulation() < 0.5,
         lambda: 1
-        / (1 + np.exp(slope() * (1 - hd_fossil_competitiveness())))
-        * np.maximum(0.1, hd_fossil_sector_share()),
-        lambda: np.minimum(
-            1
-            / (1 + np.exp(slope() * (1 - hd_fossil_competitiveness())))
-            * np.maximum(0.1, hd_fossil_sector_share()),
-            hd_emissions_cap_lookup(time())
-            / (1 - hd_emissions_cap_lookup(time()))
-            * hd_zero_emission_level(),
+        / (1 + float(np.exp(slope() * (1 - hd_fossil_competitiveness()))))
+        * float(np.maximum(0.1, hd_fossil_sector_share())),
+        lambda: float(
+            np.minimum(
+                1
+                / (1 + float(np.exp(slope() * (1 - hd_fossil_competitiveness()))))
+                * float(np.maximum(0.1, hd_fossil_sector_share())),
+                hd_emissions_cap_lookup(time())
+                / (1 - hd_emissions_cap_lookup(time()))
+                * hd_zero_emission_level(),
+            )
         ),
     )
 
@@ -1113,7 +1122,7 @@ def hd_innovator_pipeline():
     depends_on={"hd_bev_inno_switch": 1, "hd_fcev_inno_switch": 1},
 )
 def hd_innovators():
-    return np.maximum(hd_bev_inno_switch() + hd_fcev_inno_switch(), 1)
+    return float(np.maximum(hd_bev_inno_switch() + hd_fcev_inno_switch(), 1))
 
 
 @component.add(

@@ -1,6 +1,6 @@
 """
 Module iron_and_steel
-Translated using PySD version 3.14.0
+Translated using PySD version 3.14.3
 """
 
 @component.add(
@@ -11,7 +11,7 @@ Translated using PySD version 3.14.0
     depends_on={"bf_bof_ccs_cost": 1, "h2dri_cost": 1},
 )
 def alternative_steel_cost():
-    return np.minimum(bf_bof_ccs_cost(), h2dri_cost())
+    return float(np.minimum(bf_bof_ccs_cost(), h2dri_cost()))
 
 
 @component.add(
@@ -89,14 +89,20 @@ def bf_bof_ccs_commissioning():
     depends_on={
         "ngdri_cost": 1,
         "bf_bof_ccs_cost": 3,
-        "h2dri_cost": 1,
         "bf_bof_cost": 1,
+        "h2dri_cost": 1,
     },
 )
 def bf_bof_ccs_competitiveness():
-    return np.minimum(
-        ngdri_cost() / bf_bof_ccs_cost(),
-        np.minimum(bf_bof_cost() / bf_bof_ccs_cost(), h2dri_cost() / bf_bof_ccs_cost()),
+    return float(
+        np.minimum(
+            ngdri_cost() / bf_bof_ccs_cost(),
+            float(
+                np.minimum(
+                    bf_bof_cost() / bf_bof_ccs_cost(), h2dri_cost() / bf_bof_ccs_cost()
+                )
+            ),
+        )
     )
 
 
@@ -149,8 +155,8 @@ def bf_bof_ccs_decommissioning():
     depends_on={
         "el_to_steel_bf_coal": 1,
         "electricity_emission_factor": 1,
-        "bf_coal_emission_factor": 1,
         "cc_capture_rate": 1,
+        "bf_coal_emission_factor": 1,
     },
 )
 def bf_bof_ccs_ef():
@@ -224,8 +230,8 @@ def bf_bof_ccs_investment_share():
 def bf_bof_ccs_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - bf_bof_ccs_competitiveness())))
-        * np.maximum(0.1, bf_bof_ccs_sector_share())
+        / (1 + float(np.exp(slope() * (1 - bf_bof_ccs_competitiveness()))))
+        * float(np.maximum(0.1, bf_bof_ccs_sector_share()))
         + bf_bof_ccs_competitiveness() * 0.001
     )
 
@@ -264,9 +270,15 @@ def bf_bof_commissioning():
     },
 )
 def bf_bof_competitiveness():
-    return np.minimum(
-        ngdri_cost() / bf_bof_cost(),
-        np.minimum(bf_bof_ccs_cost() / bf_bof_cost(), h2dri_cost() / bf_bof_cost()),
+    return float(
+        np.minimum(
+            ngdri_cost() / bf_bof_cost(),
+            float(
+                np.minimum(
+                    bf_bof_ccs_cost() / bf_bof_cost(), h2dri_cost() / bf_bof_cost()
+                )
+            ),
+        )
     )
 
 
@@ -328,7 +340,9 @@ def bf_bof_cost_difference():
     },
 )
 def bf_bof_decommissioning():
-    return np.maximum(0, np.minimum(_smooth_bf_bof_decommissioning(), bf_bof()))
+    return float(
+        np.maximum(0, float(np.minimum(_smooth_bf_bof_decommissioning(), bf_bof())))
+    )
 
 
 _smooth_bf_bof_decommissioning = Smooth(
@@ -381,8 +395,8 @@ _delayfixed_bf_bof_delayed = DelayFixed(
         "bf_bof_cost_difference": 2,
         "intersec_decom": 1,
         "foundry_lifetime": 1,
-        "bf_bof": 1,
         "slope_decom": 1,
+        "bf_bof": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -395,8 +409,11 @@ def bf_bof_economic_decommissioning():
                 1
                 / (
                     1
-                    + np.exp(
-                        -slope_decom() * (bf_bof_cost_difference() - intersec_decom())
+                    + float(
+                        np.exp(
+                            -slope_decom()
+                            * (bf_bof_cost_difference() - intersec_decom())
+                        )
                     )
                 )
             ),
@@ -504,8 +521,8 @@ def bf_bof_investment_share():
 def bf_bof_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - bf_bof_competitiveness())))
-        * np.maximum(0.1, bf_bof_sector_share())
+        / (1 + float(np.exp(slope() * (1 - bf_bof_competitiveness()))))
+        * float(np.maximum(0.1, bf_bof_sector_share()))
         * if_then_else(steel_excess_activity() > 0, lambda: 0, lambda: 1)
         + bf_bof_competitiveness() * 0.001
     )
@@ -656,9 +673,15 @@ _delayfixed_h2dri_eaf_commissioning_subsidy_level = DelayFixed(
     },
 )
 def h2dri_eaf_competitiveness():
-    return np.minimum(
-        ngdri_cost() / h2dri_cost(),
-        np.minimum(bf_bof_cost() / h2dri_cost(), bf_bof_ccs_cost() / h2dri_cost()),
+    return float(
+        np.minimum(
+            ngdri_cost() / h2dri_cost(),
+            float(
+                np.minimum(
+                    bf_bof_cost() / h2dri_cost(), bf_bof_ccs_cost() / h2dri_cost()
+                )
+            ),
+        )
     )
 
 
@@ -863,8 +886,8 @@ def h2dri_eaf_investment():
     depends_on={
         "steel_h2_subsidy": 1,
         "h2dri_eaf_bid_share": 1,
-        "h2dri_eaf_level": 1,
         "steel_equalizer": 1,
+        "h2dri_eaf_level": 1,
     },
 )
 def h2dri_eaf_investment_share():
@@ -888,8 +911,8 @@ def h2dri_eaf_investment_share():
 def h2dri_eaf_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - h2dri_eaf_competitiveness())))
-        * np.maximum(0.1, h2dri_eaf_sector_share())
+        / (1 + float(np.exp(slope() * (1 - h2dri_eaf_competitiveness()))))
+        * float(np.maximum(0.1, h2dri_eaf_sector_share()))
         + h2dri_eaf_competitiveness() * 0.001
     )
 
@@ -1009,9 +1032,15 @@ def ngdri_eaf_commissioning():
     },
 )
 def ngdri_eaf_competitiveness():
-    return np.minimum(
-        h2dri_cost() / ngdri_cost(),
-        np.minimum(bf_bof_cost() / ngdri_cost(), bf_bof_ccs_cost() / ngdri_cost()),
+    return float(
+        np.minimum(
+            h2dri_cost() / ngdri_cost(),
+            float(
+                np.minimum(
+                    bf_bof_cost() / ngdri_cost(), bf_bof_ccs_cost() / ngdri_cost()
+                )
+            ),
+        )
     )
 
 
@@ -1158,8 +1187,8 @@ def ngdri_eaf_investment_share():
 def ngdri_eaf_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - ngdri_eaf_competitiveness())))
-        * np.maximum(0.1, ngdri_eaf_sector_share())
+        / (1 + float(np.exp(slope() * (1 - ngdri_eaf_competitiveness()))))
+        * float(np.maximum(0.1, ngdri_eaf_sector_share()))
         * if_then_else(steel_excess_activity() > 0, lambda: 0, lambda: 1)
         + ngdri_eaf_competitiveness() * 0.001
     )
@@ -1223,9 +1252,8 @@ def steel_allocated_emissions():
         "bf_bof_cost": 1,
         "bf_bof_ccs_sector_share": 1,
         "bf_bof_ccs_cost": 1,
-        "h2dri_cost": 1,
         "h2dri_eaf_sector_share": 1,
-        "ngdri_eaf_sector_share": 1,
+        "h2dri_cost": 1,
         "ngdri_cost": 1,
         "ngdri_eaf_sector_share": 1,
     },
@@ -1274,22 +1302,24 @@ _integ_steel_backlog = Integ(
     depends_on={
         "steel_forecast_demand": 1,
         "sum_steel_decommissioning": 1,
-        "foundry_construction_time": 1,
         "steel_backlog": 1,
+        "foundry_construction_time": 1,
         "sum_steel_activity": 1,
         "innovators": 1,
     },
 )
 def steel_continuous_investment():
-    return np.maximum(
-        (
-            steel_forecast_demand()
-            + sum_steel_decommissioning()
-            + steel_backlog() / foundry_construction_time() / 3
-            - sum_steel_activity()
+    return float(
+        np.maximum(
+            (
+                steel_forecast_demand()
+                + sum_steel_decommissioning()
+                + steel_backlog() / foundry_construction_time() / 3
+                - sum_steel_activity()
+            )
+            * (1 - innovators()),
+            0,
         )
-        * (1 - innovators()),
-        0,
     )
 
 
@@ -1346,10 +1376,9 @@ def steel_emissions():
     depends_on={
         "steel_h2_subsidy": 1,
         "h2dri_eaf_bid_share": 1,
-        "bf_bof_level": 2,
         "bf_bof_ccs_level": 2,
+        "bf_bof_level": 2,
         "ngdri_eaf_level": 2,
-        "h2dri_eaf_bid_share": 1,
         "h2dri_eaf_level": 1,
     },
 )
@@ -1372,7 +1401,7 @@ def steel_equalizer():
 )
 def steel_excess_activity():
     return (
-        np.maximum(steel_excess_emissions() / bf_bof_ef() / 10**6, 0)
+        float(np.maximum(steel_excess_emissions() / bf_bof_ef() / 10**6, 0))
         * hard_regulation()
     )
 
@@ -1470,8 +1499,10 @@ def steel_innovator_pipeline():
     },
 )
 def steel_innovators():
-    return np.maximum(
-        bf_ccs_inno_switch() + h2dri_eaf_inno_switch() + ngdri_eaf_inno_switch(), 1
+    return float(
+        np.maximum(
+            bf_ccs_inno_switch() + h2dri_eaf_inno_switch() + ngdri_eaf_inno_switch(), 1
+        )
     )
 
 

@@ -1,6 +1,6 @@
 """
 Module naphtha_for_hvc
-Translated using PySD version 3.14.0
+Translated using PySD version 3.14.3
 """
 
 @component.add(
@@ -11,7 +11,7 @@ Translated using PySD version 3.14.0
     depends_on={"bionaphtha_cost": 1, "synnaphtha_cost": 1},
 )
 def alternative_naphtha_cost():
-    return np.minimum(bionaphtha_cost(), synnaphtha_cost())
+    return float(np.minimum(bionaphtha_cost(), synnaphtha_cost()))
 
 
 @component.add(
@@ -96,8 +96,10 @@ _delayfixed_bionaphtha_commissioning_subsidy_level = DelayFixed(
     depends_on={"naphtha_cost": 1, "bionaphtha_cost": 2, "synnaphtha_cost": 1},
 )
 def bionaphtha_competitiveness():
-    return np.minimum(
-        naphtha_cost() / bionaphtha_cost(), synnaphtha_cost() / bionaphtha_cost()
+    return float(
+        np.minimum(
+            naphtha_cost() / bionaphtha_cost(), synnaphtha_cost() / bionaphtha_cost()
+        )
     )
 
 
@@ -306,8 +308,8 @@ def bionaphtha_investment():
     depends_on={
         "bionaphtha_h2_subsidy": 1,
         "bionaphtha_bid_share": 1,
-        "naphtha_equalizer": 1,
         "bionaphtha_level": 1,
+        "naphtha_equalizer": 1,
     },
 )
 def bionaphtha_investment_share():
@@ -332,8 +334,8 @@ def bionaphtha_investment_share():
 def bionaphtha_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - bionaphtha_competitiveness())))
-        * np.maximum(0.1, bionaphtha_sector_share())
+        / (1 + float(np.exp(slope() * (1 - bionaphtha_competitiveness()))))
+        * float(np.maximum(0.1, bionaphtha_sector_share()))
         + bionaphtha_competitiveness() * 0.001
     )
 
@@ -361,8 +363,8 @@ def bionaphtha_sector_share():
             "step": {
                 "bionaphtha_commissioning_subsidy_level": 1,
                 "subsidized_bionaphtha_commissioning": 1,
-                "subsidized_bionaphtha_decommissioning": 1,
                 "bionaphtha_decommissioning_subsidy_level": 1,
+                "subsidized_bionaphtha_decommissioning": 1,
             },
         }
     },
@@ -453,8 +455,10 @@ def fossil_naphtha_commissioning():
     depends_on={"bionaphtha_cost": 1, "naphtha_cost": 2, "synnaphtha_cost": 1},
 )
 def fossil_naphtha_competitiveness():
-    return np.minimum(
-        bionaphtha_cost() / naphtha_cost(), synnaphtha_cost() / naphtha_cost()
+    return float(
+        np.minimum(
+            bionaphtha_cost() / naphtha_cost(), synnaphtha_cost() / naphtha_cost()
+        )
     )
 
 
@@ -519,8 +523,13 @@ def fossil_naphtha_cost_difference():
     },
 )
 def fossil_naphtha_decommissioning():
-    return np.maximum(
-        0, np.minimum(_smooth_fossil_naphtha_decommissioning(), fossil_naphtha())
+    return float(
+        np.maximum(
+            0,
+            float(
+                np.minimum(_smooth_fossil_naphtha_decommissioning(), fossil_naphtha())
+            ),
+        )
     )
 
 
@@ -576,8 +585,8 @@ _delayfixed_fossil_naphtha_delayed = DelayFixed(
         "fossil_naphtha_cost_difference": 2,
         "intersec_decom": 1,
         "feedstock_lockin_period": 1,
-        "fossil_naphtha": 1,
         "slope_decom": 1,
+        "fossil_naphtha": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -590,9 +599,11 @@ def fossil_naphtha_economic_decommissioning():
                 1
                 / (
                     1
-                    + np.exp(
-                        -slope_decom()
-                        * (fossil_naphtha_cost_difference() - intersec_decom())
+                    + float(
+                        np.exp(
+                            -slope_decom()
+                            * (fossil_naphtha_cost_difference() - intersec_decom())
+                        )
                     )
                 )
             ),
@@ -684,8 +695,8 @@ def fossil_naphtha_investment_share():
 def fossil_naphtha_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - fossil_naphtha_competitiveness())))
-        * np.maximum(0.1, fossil_naphtha_sector_share())
+        / (1 + float(np.exp(slope() * (1 - fossil_naphtha_competitiveness()))))
+        * float(np.maximum(0.1, fossil_naphtha_sector_share()))
         * if_then_else(naphtha_excess_activity() > 0, lambda: 0, lambda: 1)
         + fossil_naphtha_competitiveness() * 0.001
     )
@@ -753,9 +764,8 @@ def naphtha_allocated_emissions():
     depends_on={
         "bionaphtha_sector_share": 1,
         "bionaphtha_cost": 1,
-        "fossil_naphtha_sector_share": 1,
         "naphtha_cost": 1,
-        "synnaphtha_sector_share": 1,
+        "fossil_naphtha_sector_share": 1,
         "synnaphtha_cost": 1,
         "synnaphtha_sector_share": 1,
     },
@@ -820,7 +830,7 @@ def naphtha_co2_wtp():
     €/GJ / (tCO2/GJ)
     """
     return (
-        np.minimum(bionaphtha_cost(), synnaphtha_cost()) - naphtha_cost_wo_co2()
+        float(np.minimum(bionaphtha_cost(), synnaphtha_cost())) - naphtha_cost_wo_co2()
     ) / naphtha_emission_factor()
 
 
@@ -832,22 +842,24 @@ def naphtha_co2_wtp():
     depends_on={
         "naphtha_forecast_demand": 1,
         "sum_naphtha_decommissioning": 1,
-        "naphtha_backlog": 1,
         "feedstock_switch_time": 1,
+        "naphtha_backlog": 1,
         "sum_naphtha_activity": 1,
         "innovators": 1,
     },
 )
 def naphtha_continuous_investment():
-    return np.maximum(
-        (
-            naphtha_forecast_demand()
-            + sum_naphtha_decommissioning()
-            + naphtha_backlog() / feedstock_switch_time() / 3
-            - sum_naphtha_activity()
+    return float(
+        np.maximum(
+            (
+                naphtha_forecast_demand()
+                + sum_naphtha_decommissioning()
+                + naphtha_backlog() / feedstock_switch_time() / 3
+                - sum_naphtha_activity()
+            )
+            * (1 - innovators()),
+            0,
         )
-        * (1 - innovators()),
-        0,
     )
 
 
@@ -902,10 +914,9 @@ def naphtha_emissions():
     depends_on={
         "bionaphtha_h2_subsidy": 1,
         "fossil_naphtha_level": 4,
-        "synnaphtha_level": 2,
-        "synnaphtha_h2_subsidy": 2,
-        "bionaphtha_bid_share": 2,
         "synnaphtha_bid_share": 2,
+        "synnaphtha_h2_subsidy": 2,
+        "synnaphtha_level": 2,
         "bionaphtha_bid_share": 2,
         "bionaphtha_level": 2,
     },
@@ -943,7 +954,7 @@ def naphtha_equalizer():
 )
 def naphtha_excess_activity():
     return (
-        np.maximum(naphtha_excess_emissions() / fossil_naphtha_ef(), 0)
+        float(np.maximum(naphtha_excess_emissions() / fossil_naphtha_ef(), 0))
         * hard_regulation()
     )
 
@@ -1037,7 +1048,7 @@ def naphtha_innovator_pipeline():
     depends_on={"bionaphtha_inno_switch": 1, "synnaphtha_inno_switch": 1},
 )
 def naphtha_innovators():
-    return np.maximum(bionaphtha_inno_switch() + synnaphtha_inno_switch(), 1)
+    return float(np.maximum(bionaphtha_inno_switch() + synnaphtha_inno_switch(), 1))
 
 
 @component.add(
@@ -1263,8 +1274,8 @@ def sum_naphtha_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "subsidized_bionaphtha_investment": 1,
-        "bionaphtha_h2_subsidy": 1,
         "green_h2_subsidy": 1,
+        "bionaphtha_h2_subsidy": 1,
     },
 )
 def support_bionaphtha():
@@ -1282,8 +1293,8 @@ def support_bionaphtha():
     comp_subtype="Normal",
     depends_on={
         "subsidized_synnaphtha_investment": 1,
-        "synnaphtha_h2_subsidy": 1,
         "green_h2_subsidy": 1,
+        "synnaphtha_h2_subsidy": 1,
     },
 )
 def support_synnaphtha():
@@ -1376,8 +1387,10 @@ _delayfixed_synnaphtha_commissioning_subsidy_level = DelayFixed(
     depends_on={"naphtha_cost": 1, "synnaphtha_cost": 2, "bionaphtha_cost": 1},
 )
 def synnaphtha_competitiveness():
-    return np.minimum(
-        naphtha_cost() / synnaphtha_cost(), bionaphtha_cost() / synnaphtha_cost()
+    return float(
+        np.minimum(
+            naphtha_cost() / synnaphtha_cost(), bionaphtha_cost() / synnaphtha_cost()
+        )
     )
 
 
@@ -1457,13 +1470,13 @@ _delayfixed_synnaphtha_decommissioning_subsidy_level = DelayFixed(
         "_smooth_synnaphtha_desired_investment": {
             "initial": {
                 "synnaphtha_level": 2,
-                "fossil_naphtha_level": 1,
                 "bionaphtha_level": 1,
+                "fossil_naphtha_level": 1,
             },
             "step": {
                 "synnaphtha_level": 2,
-                "fossil_naphtha_level": 1,
                 "bionaphtha_level": 1,
+                "fossil_naphtha_level": 1,
             },
         }
     },
@@ -1585,8 +1598,8 @@ def synnaphtha_investment():
     depends_on={
         "synnaphtha_h2_subsidy": 1,
         "synnaphtha_bid_share": 1,
-        "synnaphtha_level": 1,
         "naphtha_equalizer": 1,
+        "synnaphtha_level": 1,
     },
 )
 def synnaphtha_investment_share():
@@ -1611,8 +1624,8 @@ def synnaphtha_investment_share():
 def synnaphtha_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - synnaphtha_competitiveness())))
-        * np.maximum(0.1, synnaphtha_sector_share())
+        / (1 + float(np.exp(slope() * (1 - synnaphtha_competitiveness()))))
+        * float(np.maximum(0.1, synnaphtha_sector_share()))
         + synnaphtha_competitiveness() * 0.001
     )
 
@@ -1640,8 +1653,8 @@ def synnaphtha_sector_share():
             "step": {
                 "synnaphtha_commissioning_subsidy_level": 1,
                 "subsidized_synnaphtha_commissioning": 1,
-                "synnaphtha_decommissioning_subsidy_level": 1,
                 "subsidized_synnaphtha_decommissioning": 1,
+                "synnaphtha_decommissioning_subsidy_level": 1,
             },
         }
     },

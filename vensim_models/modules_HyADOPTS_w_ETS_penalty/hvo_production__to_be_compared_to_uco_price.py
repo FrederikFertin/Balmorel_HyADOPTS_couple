@@ -1,6 +1,6 @@
 """
 Module hvo_production__to_be_compared_to_uco_price
-Translated using PySD version 3.14.0
+Translated using PySD version 3.14.3
 """
 
 @component.add(
@@ -12,22 +12,21 @@ Translated using PySD version 3.14.0
         "hvo_electricity_usage": 1,
         "grid_electricity_price": 1,
         "hvo_gas_usage": 1,
-        "blue_ng_cost": 1,
         "lpg_fraction_hvo": 1,
-        "hvo_gas_usage": 1,
-        "uco_price": 1,
+        "blue_ng_cost": 1,
         "hvo_biomass_usage": 1,
-        "green_h2_cost": 1,
+        "uco_price": 1,
         "hvo_h2_usage": 1,
+        "green_h2_cost": 1,
         "h2_lhv": 1,
         "heat_cost": 1,
         "hvo_excess_heat": 1,
         "hvo_fraction": 1,
-        "hvo_capex": 1,
-        "hvo_opex": 1,
-        "hvo_af": 1,
         "hvo_operating_hours": 1,
+        "hvo_af": 1,
         "hvo_variable": 1,
+        "hvo_opex": 1,
+        "hvo_capex": 1,
     },
 )
 def biodiesel_cost():

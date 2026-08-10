@@ -1,6 +1,6 @@
 """
 Module methanol
-Translated using PySD version 3.14.0
+Translated using PySD version 3.14.3
 """
 
 @component.add(
@@ -8,11 +8,14 @@ Translated using PySD version 3.14.0
     units="€/GJ",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"blue_meoh_cost": 1, "green_biomeoh_cost": 1, "green_emeoh_cost": 1},
+    depends_on={"blue_meoh_cost": 1, "green_emeoh_cost": 1, "green_biomeoh_cost": 1},
 )
 def alternative_meoh_cost():
-    return np.minimum(
-        blue_meoh_cost(), np.minimum(green_biomeoh_cost(), green_emeoh_cost())
+    return float(
+        np.minimum(
+            blue_meoh_cost(),
+            float(np.minimum(green_biomeoh_cost(), green_emeoh_cost())),
+        )
     )
 
 
@@ -99,12 +102,16 @@ _delayfixed_biomeoh_commissioning_subsidy_level = DelayFixed(
     },
 )
 def biomeoh_competitiveness():
-    return np.minimum(
+    return float(
         np.minimum(
-            blue_meoh_cost() / green_biomeoh_cost(),
-            convmeoh_cost() / green_biomeoh_cost(),
-        ),
-        green_emeoh_cost() / green_biomeoh_cost(),
+            float(
+                np.minimum(
+                    blue_meoh_cost() / green_biomeoh_cost(),
+                    convmeoh_cost() / green_biomeoh_cost(),
+                )
+            ),
+            green_emeoh_cost() / green_biomeoh_cost(),
+        )
     )
 
 
@@ -182,15 +189,15 @@ _delayfixed_biomeoh_decommissioning_subsidy_level = DelayFixed(
         "_smooth_biomeoh_desired_investment": {
             "initial": {
                 "biomeoh_level": 2,
+                "grey_meoh_level": 1,
                 "blue_meoh_level": 1,
                 "emeoh_level": 1,
-                "grey_meoh_level": 1,
             },
             "step": {
                 "biomeoh_level": 2,
+                "grey_meoh_level": 1,
                 "blue_meoh_level": 1,
                 "emeoh_level": 1,
-                "grey_meoh_level": 1,
             },
         }
     },
@@ -302,8 +309,8 @@ def biomeoh_investment():
     depends_on={
         "biomeoh_h2_subsidy": 1,
         "biomeoh_bid_share": 1,
-        "biomeoh_level": 1,
         "equalizer_meoh": 1,
+        "biomeoh_level": 1,
     },
 )
 def biomeoh_investment_share():
@@ -324,8 +331,8 @@ def biomeoh_investment_share():
 def biomeoh_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - biomeoh_competitiveness())))
-        * np.maximum(0.1, biomeoh_sector_share())
+        / (1 + float(np.exp(slope() * (1 - biomeoh_competitiveness()))))
+        * float(np.maximum(0.1, biomeoh_sector_share()))
         + biomeoh_competitiveness() * 0.001
     )
 
@@ -422,11 +429,16 @@ def blue_meoh_commissioning():
     },
 )
 def blue_meoh_competitiveness():
-    return np.minimum(
+    return float(
         np.minimum(
-            convmeoh_cost() / blue_meoh_cost(), green_biomeoh_cost() / blue_meoh_cost()
-        ),
-        green_emeoh_cost() / blue_meoh_cost(),
+            float(
+                np.minimum(
+                    convmeoh_cost() / blue_meoh_cost(),
+                    green_biomeoh_cost() / blue_meoh_cost(),
+                )
+            ),
+            green_emeoh_cost() / blue_meoh_cost(),
+        )
     )
 
 
@@ -477,8 +489,8 @@ def blue_meoh_decommissioning():
     depends_on={
         "electricity_emission_factor": 1,
         "convmeoh_electricity_usage": 1,
-        "convmeoh_emission_factor": 1,
         "cc_capture_rate": 1,
+        "convmeoh_emission_factor": 1,
     },
 )
 def blue_meoh_ef():
@@ -577,8 +589,8 @@ def blue_meoh_investment_share():
 def blue_meoh_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - blue_meoh_competitiveness())))
-        * np.maximum(0.1, blue_meoh_sector_share())
+        / (1 + float(np.exp(slope() * (1 - blue_meoh_competitiveness()))))
+        * float(np.maximum(0.1, blue_meoh_sector_share()))
         + blue_meoh_competitiveness() * 0.001
     )
 
@@ -678,11 +690,16 @@ _delayfixed_emeoh_commissioning_subsidy_level = DelayFixed(
     },
 )
 def emeoh_competitiveness():
-    return np.minimum(
+    return float(
         np.minimum(
-            blue_meoh_cost() / green_emeoh_cost(), convmeoh_cost() / green_emeoh_cost()
-        ),
-        green_biomeoh_cost() / green_emeoh_cost(),
+            float(
+                np.minimum(
+                    blue_meoh_cost() / green_emeoh_cost(),
+                    convmeoh_cost() / green_emeoh_cost(),
+                )
+            ),
+            green_biomeoh_cost() / green_emeoh_cost(),
+        )
     )
 
 
@@ -760,14 +777,14 @@ _delayfixed_emeoh_decommissioning_subsidy_level = DelayFixed(
         "_smooth_emeoh_desired_investment": {
             "initial": {
                 "emeoh_level": 2,
-                "blue_meoh_level": 1,
                 "grey_meoh_level": 1,
+                "blue_meoh_level": 1,
                 "biomeoh_level": 1,
             },
             "step": {
                 "emeoh_level": 2,
-                "blue_meoh_level": 1,
                 "grey_meoh_level": 1,
+                "blue_meoh_level": 1,
                 "biomeoh_level": 1,
             },
         }
@@ -896,8 +913,8 @@ def emeoh_investment_share():
 def emeoh_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - emeoh_competitiveness())))
-        * np.maximum(0.1, emeoh_sector_share())
+        / (1 + float(np.exp(slope() * (1 - emeoh_competitiveness()))))
+        * float(np.maximum(0.1, emeoh_sector_share()))
         + emeoh_competitiveness() * 0.001
     )
 
@@ -925,8 +942,8 @@ def emeoh_sector_share():
             "step": {
                 "emeoh_commissioning_subsidy_level": 1,
                 "subsidized_emeoh_commissioning": 1,
-                "emeoh_decommissioning_subsidy_level": 1,
                 "subsidized_emeoh_decommissioning": 1,
+                "emeoh_decommissioning_subsidy_level": 1,
             },
         }
     },
@@ -949,12 +966,12 @@ _integ_emeoh_subsidy_cost = Integ(
     comp_subtype="Normal",
     depends_on={
         "biomeoh_h2_subsidy": 1,
+        "emeoh_bid_share": 2,
+        "biomeoh_bid_share": 2,
+        "emeoh_h2_subsidy": 2,
+        "emeoh_level": 2,
         "grey_meoh_level": 4,
         "blue_meoh_level": 4,
-        "emeoh_h2_subsidy": 2,
-        "biomeoh_bid_share": 2,
-        "emeoh_bid_share": 2,
-        "emeoh_level": 2,
         "biomeoh_level": 2,
     },
 )
@@ -1066,11 +1083,16 @@ def grey_meoh_commissioning():
     },
 )
 def grey_meoh_competitiveness():
-    return np.minimum(
+    return float(
         np.minimum(
-            blue_meoh_cost() / convmeoh_cost(), green_biomeoh_cost() / convmeoh_cost()
-        ),
-        green_emeoh_cost() / convmeoh_cost(),
+            float(
+                np.minimum(
+                    blue_meoh_cost() / convmeoh_cost(),
+                    green_biomeoh_cost() / convmeoh_cost(),
+                )
+            ),
+            green_emeoh_cost() / convmeoh_cost(),
+        )
     )
 
 
@@ -1135,7 +1157,11 @@ def grey_meoh_cost_difference():
     },
 )
 def grey_meoh_decommissioning():
-    return np.maximum(0, np.minimum(_smooth_grey_meoh_decommissioning(), grey_meoh()))
+    return float(
+        np.maximum(
+            0, float(np.minimum(_smooth_grey_meoh_decommissioning(), grey_meoh()))
+        )
+    )
 
 
 _smooth_grey_meoh_decommissioning = Smooth(
@@ -1187,8 +1213,8 @@ _delayfixed_grey_meoh_delayed = DelayFixed(
     depends_on={
         "grey_meoh_cost_difference": 2,
         "intersec_decom": 1,
-        "slope_decom": 1,
         "meoh_plant_lifetime": 1,
+        "slope_decom": 1,
         "grey_meoh": 1,
         "economic_decommissioning": 1,
     },
@@ -1202,9 +1228,11 @@ def grey_meoh_economic_decommissioning():
                 1
                 / (
                     1
-                    + np.exp(
-                        -slope_decom()
-                        * (grey_meoh_cost_difference() - intersec_decom())
+                    + float(
+                        np.exp(
+                            -slope_decom()
+                            * (grey_meoh_cost_difference() - intersec_decom())
+                        )
                     )
                 )
             ),
@@ -1314,8 +1342,8 @@ def grey_meoh_investment_share():
 def grey_meoh_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - grey_meoh_competitiveness())))
-        * np.maximum(0.1, grey_meoh_sector_share())
+        / (1 + float(np.exp(slope() * (1 - grey_meoh_competitiveness()))))
+        * float(np.maximum(0.1, grey_meoh_sector_share()))
         * if_then_else(meoh_excess_activity() > 0, lambda: 0, lambda: 1)
         + grey_meoh_competitiveness() * 0.001
     )
@@ -1373,9 +1401,10 @@ def meoh_allocated_emissions():
     depends_on={
         "biomeoh_sector_share": 1,
         "green_biomeoh_cost": 1,
+        "blue_meoh_sector_share": 1,
         "blue_meoh_cost": 1,
-        "grey_meoh_sector_share": 1,
         "convmeoh_cost": 1,
+        "grey_meoh_sector_share": 1,
         "green_emeoh_cost": 1,
         "emeoh_sector_share": 1,
     },
@@ -1445,22 +1474,24 @@ def meoh_construction_time():
     depends_on={
         "meoh_forecast_demand": 1,
         "sum_meoh_decommissioning": 1,
-        "meoh_construction_time": 1,
         "meoh_backlog": 1,
+        "meoh_construction_time": 1,
         "sum_meoh_activity": 1,
         "innovators": 1,
     },
 )
 def meoh_continuous_investment():
-    return np.maximum(
-        (
-            meoh_forecast_demand()
-            + sum_meoh_decommissioning()
-            + meoh_backlog() / meoh_construction_time() / 3
-            - sum_meoh_activity()
+    return float(
+        np.maximum(
+            (
+                meoh_forecast_demand()
+                + sum_meoh_decommissioning()
+                + meoh_backlog() / meoh_construction_time() / 3
+                - sum_meoh_activity()
+            )
+            * (1 - innovators()),
+            0,
         )
-        * (1 - innovators()),
-        0,
     )
 
 
@@ -1506,7 +1537,7 @@ def meoh_emissions():
 )
 def meoh_excess_activity():
     return (
-        np.maximum(meoh_excess_emissions() / grey_meoh_ef() / 10**6, 0)
+        float(np.maximum(meoh_excess_emissions() / grey_meoh_ef() / 10**6, 0))
         * hard_regulation()
     )
 
@@ -1607,8 +1638,10 @@ def meoh_innovator_pipeline():
     },
 )
 def meoh_innovators():
-    return np.maximum(
-        biomeoh_inno_switch() + blue_meoh_inno_switch() + emeoh_inno_switch(), 1
+    return float(
+        np.maximum(
+            biomeoh_inno_switch() + blue_meoh_inno_switch() + emeoh_inno_switch(), 1
+        )
     )
 
 
@@ -1654,7 +1687,7 @@ def methanol_projected_production():
     depends_on={"green_biomeoh_cost": 1, "green_emeoh_cost": 1},
 )
 def min_green_meoh_cost():
-    return np.minimum(green_biomeoh_cost(), green_emeoh_cost())
+    return float(np.minimum(green_biomeoh_cost(), green_emeoh_cost()))
 
 
 @component.add(
@@ -1848,8 +1881,8 @@ def sum_meoh_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "subsidized_biomeoh_investment": 1,
-        "biomeoh_h2_subsidy": 1,
         "green_h2_subsidy": 1,
+        "biomeoh_h2_subsidy": 1,
     },
 )
 def support_biomeoh():

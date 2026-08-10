@@ -1,6 +1,6 @@
 """
 Module oil_refining
-Translated using PySD version 3.14.0
+Translated using PySD version 3.14.3
 """
 
 @component.add(
@@ -11,7 +11,7 @@ Translated using PySD version 3.14.0
     depends_on={"blue_h2_cost": 1, "refinery_h2_cost": 1},
 )
 def alternative_h2_cost():
-    return np.minimum(blue_h2_cost(), refinery_h2_cost())
+    return float(np.minimum(blue_h2_cost(), refinery_h2_cost()))
 
 
 @component.add(
@@ -76,8 +76,8 @@ def blue_refinery_competitiveness():
     """
     Old: MIN( Grey H2 cost / Blue H2 cost , refinery H2 cost / Blue H2 cost )
     """
-    return np.minimum(
-        grey_h2_cost() / blue_h2_cost(), refinery_h2_cost() / blue_h2_cost()
+    return float(
+        np.minimum(grey_h2_cost() / blue_h2_cost(), refinery_h2_cost() / blue_h2_cost())
     )
 
 
@@ -246,8 +246,8 @@ def blue_refinery_investment_share():
 def blue_refinery_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - blue_refinery_competitiveness())))
-        * np.maximum(0.1, blue_refinery_sector_share())
+        / (1 + float(np.exp(slope() * (1 - blue_refinery_competitiveness()))))
+        * float(np.maximum(0.1, blue_refinery_sector_share()))
         + blue_refinery_competitiveness() * 0.001
     )
 
@@ -350,8 +350,10 @@ def green_refinery_competitiveness():
     """
     MIN( Blue H2 cost / refinery H2 cost , Grey H2 cost / refinery H2 cost )
     """
-    return np.minimum(
-        blue_h2_cost() / refinery_h2_cost(), grey_h2_cost() / refinery_h2_cost()
+    return float(
+        np.minimum(
+            blue_h2_cost() / refinery_h2_cost(), grey_h2_cost() / refinery_h2_cost()
+        )
     )
 
 
@@ -467,13 +469,13 @@ _delayfixed_green_refinery_delayed = DelayFixed(
         "_smooth_green_refinery_desired_investment": {
             "initial": {
                 "green_refinery_level": 2,
-                "grey_refinery_level": 1,
                 "blue_refinery_level": 1,
+                "grey_refinery_level": 1,
             },
             "step": {
                 "green_refinery_level": 2,
-                "grey_refinery_level": 1,
                 "blue_refinery_level": 1,
+                "grey_refinery_level": 1,
                 "hba_stabilizer": 1,
             },
         }
@@ -569,8 +571,8 @@ def green_refinery_investment():
     depends_on={
         "refinery_h2_subsidy": 1,
         "green_refinery_bid_share": 1,
-        "green_refinery_level": 1,
         "refinery_equalizer": 1,
+        "green_refinery_level": 1,
     },
 )
 def green_refinery_investment_share():
@@ -594,8 +596,8 @@ def green_refinery_investment_share():
 def green_refinery_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - green_refinery_competitiveness())))
-        * np.maximum(0.1, green_refinery_sector_share())
+        / (1 + float(np.exp(slope() * (1 - green_refinery_competitiveness()))))
+        * float(np.maximum(0.1, green_refinery_sector_share()))
         + green_refinery_competitiveness() * 0.001
     )
 
@@ -716,8 +718,8 @@ def grey_refinery_commissioning():
     depends_on={"blue_h2_cost": 1, "grey_h2_cost": 2, "refinery_h2_cost": 1},
 )
 def grey_refinery_competitiveness():
-    return np.minimum(
-        blue_h2_cost() / grey_h2_cost(), refinery_h2_cost() / grey_h2_cost()
+    return float(
+        np.minimum(blue_h2_cost() / grey_h2_cost(), refinery_h2_cost() / grey_h2_cost())
     )
 
 
@@ -772,8 +774,11 @@ _integ_grey_refinery_construction = Integ(
     },
 )
 def grey_refinery_decommissioning():
-    return np.maximum(
-        0, np.minimum(_smooth_grey_refinery_decommissioning(), grey_refinery())
+    return float(
+        np.maximum(
+            0,
+            float(np.minimum(_smooth_grey_refinery_decommissioning(), grey_refinery())),
+        )
     )
 
 
@@ -825,10 +830,10 @@ _delayfixed_grey_refinery_delayed = DelayFixed(
     comp_subtype="Normal",
     depends_on={
         "grey_h2_cost_difference": 2,
-        "smr_lifetime": 1,
         "intersec_decom": 1,
-        "grey_refinery": 1,
         "slope_decom": 1,
+        "smr_lifetime": 1,
+        "grey_refinery": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -841,8 +846,11 @@ def grey_refinery_economic_decommissioning():
                 1
                 / (
                     1
-                    + np.exp(
-                        -slope_decom() * (grey_h2_cost_difference() - intersec_decom())
+                    + float(
+                        np.exp(
+                            -slope_decom()
+                            * (grey_h2_cost_difference() - intersec_decom())
+                        )
                     )
                 )
             ),
@@ -933,8 +941,8 @@ def grey_refinery_investment_share():
 def grey_refinery_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - grey_refinery_competitiveness())))
-        * np.maximum(0.1, grey_refinery_sector_share())
+        / (1 + float(np.exp(slope() * (1 - grey_refinery_competitiveness()))))
+        * float(np.maximum(0.1, grey_refinery_sector_share()))
         * if_then_else(refinery_excess_activity() > 0, lambda: 0, lambda: 1)
         + grey_refinery_competitiveness() * 0.001
     )
@@ -997,8 +1005,8 @@ def refinery_allocated_emissions():
     depends_on={
         "blue_refinery_sector_share": 1,
         "blue_h2_cost": 1,
-        "refinery_h2_cost": 1,
         "green_refinery_sector_share": 1,
+        "refinery_h2_cost": 1,
         "grey_refinery_sector_share": 1,
         "grey_h2_cost": 1,
     },
@@ -1064,22 +1072,24 @@ def refinery_construction_time():
     depends_on={
         "refinery_forecast_demand": 1,
         "sum_refinery_decommissioning": 1,
-        "refinery_backlog": 1,
         "refinery_construction_time": 1,
+        "refinery_backlog": 1,
         "sum_refinery_activity": 1,
         "innovators": 1,
     },
 )
 def refinery_continuous_investment():
-    return np.maximum(
-        (
-            refinery_forecast_demand()
-            + sum_refinery_decommissioning()
-            + refinery_backlog() / refinery_construction_time() / 3
-            - sum_refinery_activity()
+    return float(
+        np.maximum(
+            (
+                refinery_forecast_demand()
+                + sum_refinery_decommissioning()
+                + refinery_backlog() / refinery_construction_time() / 3
+                - sum_refinery_activity()
+            )
+            * (1 - innovators()),
+            0,
         )
-        * (1 - innovators()),
-        0,
     )
 
 
@@ -1128,8 +1138,8 @@ def refinery_emissions():
     comp_subtype="Normal",
     depends_on={
         "refinery_h2_subsidy": 1,
-        "grey_refinery_level": 2,
         "blue_refinery_level": 2,
+        "grey_refinery_level": 2,
         "green_refinery_bid_share": 1,
         "green_refinery_level": 1,
     },
@@ -1153,7 +1163,7 @@ def refinery_equalizer():
 )
 def refinery_excess_activity():
     return (
-        np.maximum(refinery_excess_emissions() / grey_h2_ef() / 10**6, 0)
+        float(np.maximum(refinery_excess_emissions() / grey_h2_ef() / 10**6, 0))
         * hard_regulation()
     )
 
@@ -1272,7 +1282,9 @@ def refinery_innovator_pipeline():
     depends_on={"blue_refinery_inno_switch": 1, "green_refinery_inno_switch": 1},
 )
 def refinery_innovators():
-    return np.maximum(blue_refinery_inno_switch() + green_refinery_inno_switch(), 1)
+    return float(
+        np.maximum(blue_refinery_inno_switch() + green_refinery_inno_switch(), 1)
+    )
 
 
 @component.add(
@@ -1499,8 +1511,8 @@ def sum_refinery_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "subsidized_green_refinery_investment": 1,
-        "refinery_h2_subsidy": 1,
         "green_h2_subsidy": 1,
+        "refinery_h2_subsidy": 1,
     },
 )
 def support_green_refinery():

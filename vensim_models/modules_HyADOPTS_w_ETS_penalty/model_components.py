@@ -1,6 +1,6 @@
 """
 Module model_components
-Translated using PySD version 3.14.0
+Translated using PySD version 3.14.3
 """
 
 @component.add(
@@ -401,8 +401,8 @@ def technology_investment_share():
 def technology_level():
     return (
         1
-        / (1 + np.exp(10 * (1 - technology_competitiveness())))
-        * np.maximum(0.1, technology_sector_share())
+        / (1 + float(np.exp(10 * (1 - technology_competitiveness()))))
+        * float(np.maximum(0.1, technology_sector_share()))
         + technology_competitiveness() * 0.001
     )
 

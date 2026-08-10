@@ -1,6 +1,6 @@
 """
 Module carbon_capture_and_storage
-Translated using PySD version 3.14.0
+Translated using PySD version 3.14.3
 """
 
 @component.add(
@@ -56,7 +56,6 @@ def carbon_storage_opex():
         "ct_opex": 1,
         "ct_af": 1,
         "ct_capex": 1,
-        "ct_opex": 1,
         "ct_capacity_factor": 1,
     },
 )
@@ -371,7 +370,7 @@ def heat_cost():
     units="€/tCO2",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"cc_capex": 1, "cc_capacity_factor": 1, "cc_af": 1, "cc_fixed_opex": 1},
+    depends_on={"cc_capex": 1, "cc_capacity_factor": 1, "cc_fixed_opex": 1, "cc_af": 1},
 )
 def ps_cc_capex():
     return (
@@ -398,8 +397,8 @@ def ps_cc_cost():
     depends_on={
         "cc_electricity_usage": 1,
         "grid_electricity_price": 1,
-        "cc_heat_usage": 1,
         "heat_cost": 1,
+        "cc_heat_usage": 1,
         "cc_variable_cost": 1,
     },
 )

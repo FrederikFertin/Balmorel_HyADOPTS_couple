@@ -6,21 +6,21 @@ Translated using PySD
 from pathlib import Path
 import numpy as np
 
-from pysd.py_backend.functions import zidz, step, modulo, pulse, if_then_else
+from pysd.py_backend.functions import zidz, modulo, pulse, step, if_then_else
 from pysd.py_backend.statefuls import (
-    Initial,
+    DelayN,
+    Smooth,
     Forecast,
     Integ,
     DelayFixed,
-    DelayN,
     Delay,
-    Smooth,
+    Initial,
 )
 from pysd.py_backend.lookups import HardcodedLookups
-from pysd.py_backend.utils import load_model_data, load_modules
+from pysd.py_backend.utils import load_modules, load_model_data
 from pysd import Component
 
-__pysd_version__ = "3.14.0"
+__pysd_version__ = "3.14.3"
 
 __data = {"scope": None, "time": lambda: 0}
 

@@ -1,6 +1,6 @@
 """
 Module methanol_and_biogas_production
-Translated using PySD version 3.14.0
+Translated using PySD version 3.14.3
 """
 
 @component.add(
@@ -49,10 +49,10 @@ def biogas_capex():
         "biogas_capex": 1,
         "biogas_opex": 1,
         "biogas_operating_hours": 1,
-        "grid_electricity_price": 1,
         "biogas_electricity_usage": 1,
-        "heat_cost": 1,
+        "grid_electricity_price": 1,
         "biogas_heat_usage": 1,
+        "heat_cost": 1,
         "biogas_biomass_usage": 1,
         "biomass_price": 1,
     },
@@ -180,9 +180,9 @@ def biomeoh_capex():
         "biomeoh_opex": 1,
         "meoh_lhv": 2,
         "biomeoh_operating_hours": 1,
+        "heat_cost": 1,
         "grid_electricity_price": 1,
         "biomeoh_excess_heat": 1,
-        "heat_cost": 1,
         "biomeoh_electricity_usage": 1,
         "biomeoh_biomass_usage": 1,
         "biomass_price": 1,
@@ -269,23 +269,25 @@ def biomeoh_h2_wtp():
     comp_subtype="Normal",
     depends_on={
         "biomeoh_plant_size": 2,
-        "green_biomeoh_weight": 1,
-        "meoh_ds": 1,
         "meoh_is": 1,
-        "biomeoh": 1,
+        "meoh_ds": 1,
         "meoh_lhv": 1,
+        "green_biomeoh_weight": 1,
+        "biomeoh": 1,
         "biomeoh_learning_rate": 1,
     },
 )
 def biomeoh_learning():
     return (
-        np.maximum(
-            biomeoh_plant_size(),
-            (meoh_ds() + meoh_is()) * green_biomeoh_weight()
-            + biomeoh() * meoh_lhv() / 3.6 * 10**3,
+        float(
+            np.maximum(
+                biomeoh_plant_size(),
+                (meoh_ds() + meoh_is()) * green_biomeoh_weight()
+                + biomeoh() * meoh_lhv() / 3.6 * 10**3,
+            )
         )
         / biomeoh_plant_size()
-    ) ** (np.log(1 - biomeoh_learning_rate()) / np.log(2))
+    ) ** (float(np.log(1 - biomeoh_learning_rate())) / float(np.log(2)))
 
 
 @component.add(
@@ -342,9 +344,9 @@ def biomeoh_plant_size():
     comp_subtype="Normal",
     depends_on={
         "biomeoh_cost_without_h2": 1,
-        "meoh_lhv": 1,
-        "biomeoh_h2_usage": 1,
         "blue_h2_cost": 1,
+        "biomeoh_h2_usage": 1,
+        "meoh_lhv": 1,
     },
 )
 def blue_biomeoh_cost():
@@ -361,9 +363,9 @@ def blue_biomeoh_cost():
     comp_subtype="Normal",
     depends_on={
         "emeoh_cost_without_hydrogen": 1,
+        "blue_h2_cost": 1,
         "meoh_lhv": 1,
         "emeoh_h2_usage": 1,
-        "blue_h2_cost": 1,
     },
 )
 def blue_emeoh_cost():
@@ -380,12 +382,11 @@ def blue_emeoh_cost():
     comp_subtype="Normal",
     depends_on={
         "convmeoh_cost": 1,
-        "cc_capture_rate": 1,
         "carbon_tax": 1,
-        "ccs_cost": 1,
         "meoh_lhv": 1,
+        "cc_capture_rate": 1,
+        "ccs_cost": 1,
         "convmeoh_emission_factor": 1,
-        "carbon_tax": 1,
     },
 )
 def blue_meoh_cost():
@@ -425,9 +426,9 @@ def convmeoh_capex():
         "min_green_meoh_cost": 1,
         "convmeoh_cost_without_co2": 1,
         "meoh_lhv": 1,
-        "convmeoh_emission_factor": 1,
         "electricity_emission_factor": 1,
         "convmeoh_electricity_usage": 1,
+        "convmeoh_emission_factor": 1,
     },
 )
 def convmeoh_co2_wtp():
@@ -454,8 +455,8 @@ def convmeoh_co2_wtp():
         "convmeoh_emission_factor": 2,
         "carbon_tax": 1,
         "carbon_tax_w_penalty": 1,
-        "grid_electricity_price": 1,
         "convmeoh_electricity_usage": 1,
+        "grid_electricity_price": 1,
         "convmeoh_gas_usage": 1,
         "gas_price": 1,
         "convmeoh_opex": 1,
@@ -502,9 +503,9 @@ def convmeoh_cost_marginal():
     depends_on={
         "convmeoh_cost": 1,
         "carbon_tax": 1,
-        "convmeoh_electricity_usage": 1,
         "electricity_emission_factor": 1,
         "meoh_lhv": 1,
+        "convmeoh_electricity_usage": 1,
         "convmeoh_emission_factor": 1,
     },
 )
@@ -575,9 +576,9 @@ def convmeoh_opex():
     comp_subtype="Normal",
     depends_on={
         "biomeoh_cost_without_h2": 1,
-        "meoh_lhv": 1,
         "meoh_ds_h2_cost": 1,
         "biomeoh_h2_usage": 1,
+        "meoh_lhv": 1,
     },
 )
 def ds_biomeoh_cost():
@@ -629,16 +630,16 @@ def emeoh_co2_usage():
     comp_subtype="Normal",
     depends_on={
         "emeoh_capex": 1,
-        "emeoh_af": 1,
         "emeoh_opex": 1,
+        "emeoh_af": 1,
         "emeoh_operating_hours": 1,
         "meoh_lhv": 2,
-        "cc_capture_rate": 1,
-        "heat_cost": 1,
-        "emeoh_excess_heat": 1,
-        "ps_cc_cost": 1,
         "grid_electricity_price": 1,
         "emeoh_co2_usage": 1,
+        "ps_cc_cost": 1,
+        "emeoh_excess_heat": 1,
+        "heat_cost": 1,
+        "cc_capture_rate": 1,
         "emeoh_electricity_usage": 1,
     },
 )
@@ -723,9 +724,9 @@ def emeoh_h2_wtp():
     comp_subtype="Normal",
     depends_on={
         "emeoh_plant_size": 2,
-        "emeoh": 1,
-        "meoh_ds": 1,
         "meoh_is": 1,
+        "meoh_ds": 1,
+        "emeoh": 1,
         "meoh_lhv": 1,
         "green_biomeoh_weight": 1,
         "emeoh_learning_rate": 1,
@@ -733,13 +734,15 @@ def emeoh_h2_wtp():
 )
 def emeoh_learning():
     return (
-        np.maximum(
-            emeoh_plant_size(),
-            (meoh_ds() + meoh_is()) * (1 - green_biomeoh_weight())
-            + emeoh() * meoh_lhv() / 3.6 * 10**3,
+        float(
+            np.maximum(
+                emeoh_plant_size(),
+                (meoh_ds() + meoh_is()) * (1 - green_biomeoh_weight())
+                + emeoh() * meoh_lhv() / 3.6 * 10**3,
+            )
         )
         / emeoh_plant_size()
-    ) ** (np.log(1 - emeoh_learning_rate()) / np.log(2))
+    ) ** (float(np.log(1 - emeoh_learning_rate())) / float(np.log(2)))
 
 
 @component.add(name="eMeOH learning rate", comp_type="Constant", comp_subtype="Normal")
@@ -791,8 +794,8 @@ def emeoh_plant_size():
     comp_subtype="Normal",
     depends_on={
         "biomeoh_cost_without_h2": 1,
-        "meoh_lhv": 1,
         "biomeoh_h2_usage": 1,
+        "meoh_lhv": 1,
         "biomeoh_h2_cost": 1,
     },
 )
@@ -810,9 +813,9 @@ def green_biomeoh_cost():
     comp_subtype="Normal",
     depends_on={
         "emeoh_cost_without_hydrogen": 1,
+        "meoh_lhv": 1,
         "emeoh_h2_cost": 1,
         "emeoh_h2_usage": 1,
-        "meoh_lhv": 1,
     },
 )
 def green_emeoh_cost():
@@ -829,8 +832,8 @@ def green_emeoh_cost():
     comp_subtype="Normal",
     depends_on={
         "biomeoh_cost_without_h2": 1,
-        "meoh_lhv": 1,
         "biomeoh_h2_usage": 1,
+        "meoh_lhv": 1,
         "grey_h2_cost": 1,
     },
 )
@@ -848,8 +851,8 @@ def grey_biomeoh_cost():
     comp_subtype="Normal",
     depends_on={
         "emeoh_cost_without_hydrogen": 1,
-        "grey_h2_cost": 1,
         "meoh_lhv": 1,
+        "grey_h2_cost": 1,
         "emeoh_h2_usage": 1,
     },
 )
@@ -868,8 +871,8 @@ def grey_emeoh_cost():
     depends_on={
         "biomeoh_cost_without_h2": 1,
         "meoh_is_h2_cost": 1,
-        "meoh_lhv": 1,
         "biomeoh_h2_usage": 1,
+        "meoh_lhv": 1,
     },
 )
 def is_biomeoh_cost():

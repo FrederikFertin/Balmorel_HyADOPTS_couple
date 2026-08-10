@@ -1,7 +1,6 @@
-
 """
 Module domestic_shipping
-Translated using PySD version 3.14.0
+Translated using PySD version 3.14.3
 """
 
 @component.add(
@@ -12,11 +11,12 @@ Translated using PySD version 3.14.0
     depends_on={
         "hfo_ds_sector_share": 1,
         "hfo_ship_cost": 1,
+        "meoh_ds_sector_share": 1,
         "meoh_ship_cost": 1,
-        "be_ship_cost": 1,
         "electric_ds_sector_share": 1,
-        "fc_ship_cost": 1,
+        "be_ship_cost": 1,
         "h2fc_ds_sector_share": 1,
+        "fc_ship_cost": 1,
         "yearly_hfo_consumption": 1,
     },
 )
@@ -106,8 +106,8 @@ def domestic_shipping_meoh_hydrogen_demand():
     comp_subtype="Normal",
     depends_on={
         "initial_ds_emissions": 1,
-        "time": 1,
         "shipping_relative_emissions_reduction_lookup": 1,
+        "time": 1,
     },
 )
 def ds_allocated_emissions():
@@ -155,15 +155,17 @@ _integ_ds_backlog = Integ(
     },
 )
 def ds_continuous_investment():
-    return np.maximum(
-        (
-            ds_forecast_demand()
-            + sum_ds_decommissioning()
-            + ds_backlog() / ship_construction_time() / 3
-            - sum_ds_activity()
+    return float(
+        np.maximum(
+            (
+                ds_forecast_demand()
+                + sum_ds_decommissioning()
+                + ds_backlog() / ship_construction_time() / 3
+                - sum_ds_activity()
+            )
+            * (1 - innovators()),
+            0,
         )
-        * (1 - innovators()),
-        0,
     )
 
 
@@ -196,12 +198,12 @@ def ds_effective_cost():
     comp_subtype="Normal",
     depends_on={
         "meoh_ds_h2_subsidy": 1,
-        "h2fc_ds_h2_subsidy": 2,
         "electric_ds_level": 4,
-        "h2fc_ds_bid_share": 2,
         "hfo_ds_level": 4,
-        "meoh_ds_bid_share": 2,
+        "h2fc_ds_bid_share": 2,
         "h2fc_ds_level": 2,
+        "h2fc_ds_h2_subsidy": 2,
+        "meoh_ds_bid_share": 2,
         "meoh_ds_level": 2,
     },
 )
@@ -324,8 +326,10 @@ def ds_innovator_pipeline():
     },
 )
 def ds_innovators():
-    return np.maximum(
-        meoh_ds_inno_switch() + electric_ds_inno_switch() + h2fc_ds_inno_switch(), 1
+    return float(
+        np.maximum(
+            meoh_ds_inno_switch() + electric_ds_inno_switch() + h2fc_ds_inno_switch(), 1
+        )
     )
 
 
@@ -534,14 +538,20 @@ def electric_ds_commissioning():
     depends_on={
         "fc_ship_cost": 1,
         "be_ship_cost": 3,
-        "hfo_ship_cost": 1,
         "meoh_ship_cost": 1,
+        "hfo_ship_cost": 1,
     },
 )
 def electric_ds_competitiveness():
-    return np.minimum(
-        fc_ship_cost() / be_ship_cost(),
-        np.minimum(hfo_ship_cost() / be_ship_cost(), meoh_ship_cost() / be_ship_cost()),
+    return float(
+        np.minimum(
+            fc_ship_cost() / be_ship_cost(),
+            float(
+                np.minimum(
+                    hfo_ship_cost() / be_ship_cost(), meoh_ship_cost() / be_ship_cost()
+                )
+            ),
+        )
     )
 
 
@@ -664,8 +674,8 @@ def electric_ds_investment_share():
 def electric_ds_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - electric_ds_competitiveness())))
-        * np.maximum(0.1, electric_ds_sector_share())
+        / (1 + float(np.exp(slope() * (1 - electric_ds_competitiveness()))))
+        * float(np.maximum(0.1, electric_ds_sector_share()))
         + electric_ds_competitiveness() * 0.001
     )
 
@@ -782,14 +792,20 @@ _delayfixed_h2fc_ds_commissioning_subsidy_level = DelayFixed(
     depends_on={
         "meoh_ship_cost": 1,
         "fc_ship_cost": 3,
-        "hfo_ship_cost": 1,
         "be_ship_cost": 1,
+        "hfo_ship_cost": 1,
     },
 )
 def h2fc_ds_competitiveness():
-    return np.minimum(
-        meoh_ship_cost() / fc_ship_cost(),
-        np.minimum(hfo_ship_cost() / fc_ship_cost(), be_ship_cost() / fc_ship_cost()),
+    return float(
+        np.minimum(
+            meoh_ship_cost() / fc_ship_cost(),
+            float(
+                np.minimum(
+                    hfo_ship_cost() / fc_ship_cost(), be_ship_cost() / fc_ship_cost()
+                )
+            ),
+        )
     )
 
 
@@ -980,8 +996,8 @@ def h2fc_ds_investment():
     depends_on={
         "h2fc_ds_h2_subsidy": 1,
         "h2fc_ds_bid_share": 1,
-        "h2fc_ds_level": 1,
         "ds_equalizer": 1,
+        "h2fc_ds_level": 1,
     },
 )
 def h2fc_ds_investment_share():
@@ -1001,8 +1017,8 @@ def h2fc_ds_investment_share():
 def h2fc_ds_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - h2fc_ds_competitiveness())))
-        * np.maximum(0.1, h2fc_ds_sector_share())
+        / (1 + float(np.exp(slope() * (1 - h2fc_ds_competitiveness()))))
+        * float(np.maximum(0.1, h2fc_ds_sector_share()))
         + h2fc_ds_competitiveness() * 0.001
     )
 
@@ -1097,16 +1113,20 @@ def hfo_ds_commissioning():
     depends_on={
         "fc_ship_cost": 1,
         "hfo_ship_cost": 3,
-        "be_ship_cost": 1,
         "meoh_ship_cost": 1,
+        "be_ship_cost": 1,
     },
 )
 def hfo_ds_competitiveness():
-    return np.minimum(
-        fc_ship_cost() / hfo_ship_cost(),
+    return float(
         np.minimum(
-            be_ship_cost() / hfo_ship_cost(), meoh_ship_cost() / hfo_ship_cost()
-        ),
+            fc_ship_cost() / hfo_ship_cost(),
+            float(
+                np.minimum(
+                    be_ship_cost() / hfo_ship_cost(), meoh_ship_cost() / hfo_ship_cost()
+                )
+            ),
+        )
     )
 
 
@@ -1169,7 +1189,9 @@ def hfo_ds_cost_difference():
     },
 )
 def hfo_ds_decommissioning():
-    return np.maximum(0, np.minimum(_smooth_hfo_ds_decommissioning(), hfo_ds()))
+    return float(
+        np.maximum(0, float(np.minimum(_smooth_hfo_ds_decommissioning(), hfo_ds())))
+    )
 
 
 _smooth_hfo_ds_decommissioning = Smooth(
@@ -1219,9 +1241,9 @@ _delayfixed_hfo_ds_delayed = DelayFixed(
     depends_on={
         "hfo_ds_cost_difference": 2,
         "intersec_decom": 1,
-        "hfo_ds": 1,
         "slope_decom": 1,
         "ship_lifetime": 1,
+        "hfo_ds": 1,
         "economic_decommissioning": 1,
     },
 )
@@ -1234,8 +1256,11 @@ def hfo_ds_economic_decommissioning():
                 1
                 / (
                     1
-                    + np.exp(
-                        -slope_decom() * (hfo_ds_cost_difference() - intersec_decom())
+                    + float(
+                        np.exp(
+                            -slope_decom()
+                            * (hfo_ds_cost_difference() - intersec_decom())
+                        )
                     )
                 )
             ),
@@ -1314,8 +1339,8 @@ def hfo_ds_investment_share():
 def hfo_ds_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - hfo_ds_competitiveness())))
-        * np.maximum(0.1, hfo_ds_sector_share())
+        / (1 + float(np.exp(slope() * (1 - hfo_ds_competitiveness()))))
+        * float(np.maximum(0.1, hfo_ds_sector_share()))
         * if_then_else(ds_excess_activity() > 0, lambda: 0, lambda: 1)
         + hfo_ds_competitiveness() * 0.001
     )
@@ -1433,16 +1458,21 @@ _delayfixed_meoh_ds_commissioning_subsidy_level = DelayFixed(
     depends_on={
         "fc_ship_cost": 1,
         "meoh_ship_cost": 3,
-        "hfo_ship_cost": 1,
         "be_ship_cost": 1,
+        "hfo_ship_cost": 1,
     },
 )
 def meoh_ds_competitiveness():
-    return np.minimum(
-        fc_ship_cost() / meoh_ship_cost(),
+    return float(
         np.minimum(
-            hfo_ship_cost() / meoh_ship_cost(), be_ship_cost() / meoh_ship_cost()
-        ),
+            fc_ship_cost() / meoh_ship_cost(),
+            float(
+                np.minimum(
+                    hfo_ship_cost() / meoh_ship_cost(),
+                    be_ship_cost() / meoh_ship_cost(),
+                )
+            ),
+        )
     )
 
 
@@ -1522,14 +1552,12 @@ _delayfixed_meoh_ds_decommissioning_subsidy_level = DelayFixed(
                 "meoh_ds_level": 2,
                 "electric_ds_level": 1,
                 "hfo_ds_level": 1,
-                "electric_ds_level": 1,
                 "h2fc_ds_level": 1,
             },
             "step": {
                 "meoh_ds_level": 2,
                 "electric_ds_level": 1,
                 "hfo_ds_level": 1,
-                "electric_ds_level": 1,
                 "h2fc_ds_level": 1,
             },
         }
@@ -1655,8 +1683,8 @@ def meoh_ds_investment_share():
 def meoh_ds_level():
     return (
         1
-        / (1 + np.exp(slope() * (1 - meoh_ds_competitiveness())))
-        * np.maximum(0.1, meoh_ds_sector_share())
+        / (1 + float(np.exp(slope() * (1 - meoh_ds_competitiveness()))))
+        * float(np.maximum(0.1, meoh_ds_sector_share()))
         + meoh_ds_competitiveness() * 0.001
     )
 
@@ -1684,8 +1712,8 @@ def meoh_ds_sector_share():
             "step": {
                 "meoh_ds_commissioning_subsidy_level": 1,
                 "subsidized_meoh_ds_commissioning": 1,
-                "meoh_ds_decommissioning_subsidy_level": 1,
                 "subsidized_meoh_ds_decommissioning": 1,
+                "meoh_ds_decommissioning_subsidy_level": 1,
             },
         }
     },
@@ -1736,10 +1764,12 @@ def meoh_ship_h2_wtp():
     units="M€/Year",
     comp_type="Auxiliary",
     comp_subtype="Normal",
-    depends_on={"be_ship_cost": 1, "fc_ship_cost": 1, "meoh_ship_cost": 1},
+    depends_on={"be_ship_cost": 1, "meoh_ship_cost": 1, "fc_ship_cost": 1},
 )
 def min_green_ship_cost():
-    return np.minimum(be_ship_cost(), np.minimum(fc_ship_cost(), meoh_ship_cost()))
+    return float(
+        np.minimum(be_ship_cost(), float(np.minimum(fc_ship_cost(), meoh_ship_cost())))
+    )
 
 
 @component.add(
@@ -1959,8 +1989,8 @@ def sum_ds_decommissioning():
     comp_subtype="Normal",
     depends_on={
         "subsidized_h2fc_ds_investment": 1,
-        "h2fc_ds_h2_subsidy": 1,
         "green_h2_subsidy": 1,
+        "h2fc_ds_h2_subsidy": 1,
     },
 )
 def support_h2fc_ds():

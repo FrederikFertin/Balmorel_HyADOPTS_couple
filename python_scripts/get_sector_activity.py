@@ -395,11 +395,7 @@ def getIndustryActivity(end_year:int = END_YEAR):
 
 def getSectorActivity(end_year:int = END_YEAR):
     allSectors = {**getIndustryActivity(end_year), **getTransportActivity(end_year)}
-<<<<<<< HEAD
-    activity_projections = {list(v.keys())[0]: 
-=======
     activity_projections = {list(v.keys())[0]:
->>>>>>> 758d27b7a0f7591897bc562175b5ae5ef3d284d9
                             pd.Series(v[list(v.keys())[0]]["value"].values, index = v[list(v.keys())[0]]["time"])
                             for k,v in allSectors.items() if v is not None}
     initial_shares = {i + " initial share": j for k,v in allSectors.items() if v is not None for i,j in v["Initial Shares"].items()}
